@@ -2740,139 +2740,90 @@ export const fxWood = (p, seed) => { p.poly([[200, 420], [400, 400], [420, 560],
 
 export const headCenter = (seed = 3) => { const H = headBlob(seed, 118, 0), HH = 2 * H.b; return 975 - 1.38 * HH - 1.08 * HH - H.b; };
 
-
-// ---------- GAYA REFERENSI (tes 2026-12-19): stick-figure kepala putih polos,
-// muka garis hitam ekspresif, jubah trapesium satu warna, lengan-kaki stik hitam.
-// Karakter sendiri (Jaka + pendukung), bukan salinan tokoh referensi.
-const stickFront = (p, opts, cfg) => {
-  const { expr = 'smile', blink = 0, look = 0, L = 'hang', R = 'hang', bob = 0, tilt = 0, wv = 0,
-    walk = null, walkAmp = 1 } = opts;
-  const cx = 300, sole = 975, by = bob * 40, INK2 = '#1d1d22';
+// ---------- JAKA (locked, persis close-up referensi Ajayy 2026-12-18) ----------
+export const jakaFront = (p, opts = {}) => {
+  const { expr = 'wow', blink = 0, look = 0, L = 'hang', R = 'hang', bob = 0, tilt = 0, wv = 0, walk = null, walkAmp = 1 } = opts;
+  const cx = 300, sole = 975, by = bob * 40;
   p.rot = tilt ? [tilt * Math.PI / 180, cx, 800] : null;
-  const hipY = 800 + by, headCy = 355 + by;
+  const hipY = 800 + by, torsoCy = 650 + by, headCy = 360 + by;
+  // --- gait melangkah (tes-3d-jaka v4/v5): fase dari jarak tempuh, stance linear,
+  // swing Hermite + lift sin^2 -> kaki menapak, tanpa geter/skating ---
   const WA = 36 * walkAmp, LIFT = 46 * walkAmp;
   const footAt = (side) => {
     if (walk == null) return { fx: cx + side * 54, fy: sole - 6, lift: 0 };
     const u = (((walk + (side < 0 ? 0 : 0.5)) % 1) + 1) % 1;
     if (u < 0.5) { const t = u / 0.5; return { fx: cx + side * 54 + WA * (1 - 2 * t), fy: sole - 6, lift: 0 }; }
-    const t = (u - 0.5) / 0.5, s = Math.sin(Math.PI * t) ** 2;
-    return { fx: cx + side * 54 + WA * (-8 * t ** 3 + 12 * t ** 2 - 2 * t - 1), fy: sole - 6 - LIFT * s, lift: s };
+    const t = (u - 0.5) / 0.5, sn = Math.sin(Math.PI * t) ** 2;
+    return { fx: cx + side * 54 + WA * (-8 * t ** 3 + 12 * t ** 2 - 2 * t - 1), fy: sole - 6 - LIFT * sn, lift: sn };
   };
   const legPts = (side) => {
-    const hip = [cx + side * 40, hipY], ft = footAt(side);
-    const knee = [(hip[0] + ft.fx) / 2 + side * 5, (hip[1] + ft.fy) / 2 - 30 * ft.lift * walkAmp];
+    const hip = [cx + side * 42, hipY], ft = footAt(side);
+    const knee = [(hip[0] + ft.fx) / 2 + side * 8, (hip[1] + ft.fy) / 2 - 4 - 34 * ft.lift * walkAmp];
     return { pts: [hip, knee, [ft.fx, ft.fy]], ft };
   };
   const legs = [legPts(-1), legPts(1)];
   const armPts = (side, pose) => {
-    const sh = [cx + side * 64, 548 + by];
-    if (pose === 'up') return [sh, [cx + side * 138, 462 + by], [cx + side * 152, 352 + by]];
-    if (pose === 'point') return [sh, [cx + side * 150, 532 + by], [cx + side * 222, 492 + by]];
-    if (pose === 'palm') return [sh, [cx + side * 160, 552 + by], [cx + side * 238, 538 + by]];
-    if (pose === 'wave') return [sh, [cx + side * 145, 458 + by], [cx + side * (166 + 26 * Math.sin(wv)), 344 + by]];
-    if (pose === 'think') return [sh, [cx + side * 140, 632 + by], [cx + side * 64, 512 + by]];
-    if (pose === 'hold') return [sh, [cx + side * 126, 658 + by], [cx + side * 58, 684 + by]];
-    if (pose === 'pour') return [sh, [cx + side * 156, 514 + by], [cx + side * 228, 450 + by]];
-    if (pose === 'hip') return [sh, [cx + side * 142, 652 + by], [cx + side * 90, 728 + by]];
-    if (walk == null) return [sh, [cx + side * 116, 672 + by], [cx + side * 110, 784 + by]];
+    const sh = [cx + side * 92, 560 + by];
+    if (pose === 'up') return [sh, [cx + side * 150, 470 + by], [cx + side * 165, 360 + by]];
+    if (pose === 'point') return [sh, [cx + side * 160, 540 + by], [cx + side * 230, 500 + by]];
+    if (pose === 'palm') return [sh, [cx + side * 170, 560 + by], [cx + side * 245, 545 + by]];
+    if (pose === 'wave') return [sh, [cx + side * 155, 465 + by], [cx + side * (175 + 25 * Math.sin(wv)), 350 + by]];
+    if (pose === 'think') return [sh, [cx + side * 150, 640 + by], [cx + side * 70, 520 + by]];
+    if (pose === 'hold') return [sh, [cx + side * 135, 665 + by], [cx + side * 62, 690 + by]];
+    if (walk == null) return [sh, [cx + side * 125, 680 + by], [cx + side * 118, 790 + by]];
     const u = (((walk + (side < 0 ? 0 : 0.5)) % 1) + 1) % 1;
     const swE = -23 * walkAmp * Math.cos(2 * Math.PI * (u - 0.015));
     const swH = -42 * walkAmp * Math.cos(2 * Math.PI * (u - 0.035));
     const rise = 7 * walkAmp * (0.5 - 0.5 * Math.cos(2 * Math.PI * (u - 0.035)));
-    return [sh, [cx + side * 116 + swE, 672 + by - rise * 0.4], [cx + side * 110 + swH, 784 + by - rise]];
+    return [sh, [cx + side * 125 + swE, 680 + by - rise * 0.4], [cx + side * 118 + swH, 790 + by - rise]];
   };
   const arms = [armPts(-1, L), armPts(1, R)];
-  // kaki stik hitam tipis + sepatu kecil (di bawah jubah)
+  // white sticker outline pass (limbs + silhouettes)
+  for (const lg of legs) p.stroke(lg.pts, 44, '#ffffff');
+  for (const a of arms) p.stroke(a, 40, '#ffffff');
+  p.ell(cx, torsoCy, 122, 172, '#ffffff', 0);
+  p.ell(cx, headCy, 152, 156, '#ffffff', 0);
+  // legs navy stick
   for (const lg of legs) {
-    p.stroke(lg.pts, 14, INK2);
-    p.stroke([[lg.ft.fx - 5, lg.ft.fy + 3], [lg.ft.fx + 33, lg.ft.fy + 3 - 9 * lg.ft.lift]], 15, INK2);
+    p.stroke(lg.pts, 20, '#23283d');
+    p.stroke([[lg.ft.fx - 6, lg.ft.fy + 2], [lg.ft.fx + 30, lg.ft.fy + 2 - 10 * lg.ft.lift]], 16, '#23283d');
   }
-  // jubah trapesium/lonceng satu warna, shading bervolume 3D (bukan flat):
-  // gradien radial terang kiri-atas -> gelap kanan-bawah + lipatan bayangan.
-  const neckY = 476 + by, hemY = 892 + by, robe = [];
-  for (let i = 0; i <= 12; i++) { const t = i / 12; robe.push([cx - (56 + 74 * t ** 1.25), neckY + (hemY - neckY) * t]); }
-  for (let i = 1; i < 8; i++) { const t = i / 8; robe.push([cx - 130 + 260 * t, hemY + 10 * Math.sin(Math.PI * t)]); }
-  for (let i = 12; i >= 0; i--) { const t = i / 12; robe.push([cx + (56 + 74 * t ** 1.25), neckY + (hemY - neckY) * t]); }
-  p.shadedFill(robe, mix(cfg.robe, '#ffffff', 0.28), cfg.robeDark, -2.25, 190);
-  p.clip(robe, () => {
-    p.poly([[cx + 62, neckY], [cx + 150, neckY], [cx + 150, hemY + 16], [cx + 92, hemY + 16]], cfg.robeDark, 0);
-    p.stroke([[cx - 34, neckY + 26], [cx - 58, hemY - 8]], 6, cfg.robeDark);
-    p.stroke([[cx + 30, neckY + 30], [cx + 46, hemY - 8]], 6, cfg.robeDark);
-    p.stroke([[cx - 72, neckY + 40], [cx - 96, hemY - 14]], 5, mix(cfg.robe, '#ffffff', 0.35));
-    p.stroke([[cx - 132, hemY - 26], [cx + 132, hemY - 26]], 7, cfg.robeDark);
+  // arms marun stick
+  for (const a of arms) { p.stroke(a, 18, '#5e1f1a'); p.dot(a[2][0], a[2][1], 15, '#f3d9b8'); }
+  // torso bean merah sempit
+  const tp = ellPts(cx, torsoCy, 106, 156, 0, 360, 0, 48);
+  p.gradFill(tp, '#b33124', '#7e1f16', -2.1);
+  p.clip(tp, () => {
+    p.band([[cx - 105, 520 + by], [cx + 105, 790 + by]], '#e8d27a', 20, 2);
+    p.band([[cx + 105, 520 + by], [cx - 105, 790 + by]], '#e8d27a', 20, 2);
+    p.dot(cx, 575 + by, 7, '#e8c45a'); p.dot(cx, 655 + by, 9, '#ffffff'); p.dot(cx, 735 + by, 7, '#e8c45a');
   });
-  p.poly(robe, null, 7);
-  // lengan stik hitam keluar dari badan + tangan titik putih beroutline
-  for (const a of arms) {
-    p.stroke(a, 13, INK2);
-    p.dot(a[2][0], a[2][1], 13, INK2); p.dot(a[2][0], a[2][1], 8.5, '#ffffff');
-  }
-  // kepala putih bulat/oval polos seperti telur
-  const hijab = cfg.marker === 'hijab';
-  if (hijab) {
-    p.ell(cx, headCy + 10, 134, 150, cfg.cap, 7);
-    p.poly([[cx - 118, headCy + 96], [cx + 118, headCy + 96], [cx + 92, neckY + 92], [cx - 92, neckY + 92]], cfg.cap, 6);
-  }
-  const hy = headCy + (hijab ? 18 : 0);
-  const hp = ellPts(cx, hy, hijab ? 100 : 116, hijab ? 114 : 130, 0, 360, 0, 56);
-  // kepala putih bervolume: terang kiri-atas, bayangan lembut kanan-bawah (3D, bukan flat)
-  p.shadedFill(hp, '#ffffff', '#c9ccd4', -2.25, 150);
-  p.clip(hp, () => { p.ell(cx - 44, hy - 58, 42, 26, '#ffffff', 0); });
+  p.poly(tp, null, 7);
+  // head bulat besar
+  const hp = ellPts(cx, headCy, 136, 140, 0, 360, 0, 56);
+  p.shadedFill(hp, '#f3d9b8', '#dfb98d', -2.1, 136);
   p.poly(hp, null, 7);
-  // muka garis hitam sederhana ekspresif
-  const ey = hy + 16, ex = 42;
-  const browY = ey - 44 - (expr === 'wow' ? 12 : 0);
+  // topi dome + garis hitam dahi
+  const cap = ellPts(cx, headCy - 42, 138, 104, 180, 360, 0, 48);
+  cap.push([cx + 138, headCy - 42], [cx - 138, headCy - 42]);
+  p.shadedFill(cap, '#8a2f1d', '#5f1e12', -2.1, 138);
+  p.poly(cap, null, 6);
+  p.stroke([[cx - 136, headCy - 40], [cx + 136, headCy - 40]], 17, '#1d1d22');
+  // mata bulat berdekatan
+  const ey = headCy + 28;
   for (const s of [-1, 1]) {
-    if (expr === 'worried')
-      p.stroke([[cx + s * ex - 24, browY + (s < 0 ? 14 : -6)], [cx + s * ex + 24, browY + (s < 0 ? -6 : 14)]], 7, INK2);
-    else if (expr === 'smirk')
-      p.stroke([[cx + s * ex - 24, browY + (s < 0 ? -8 : 8)], [cx + s * ex + 24, browY + (s < 0 ? 4 : -2)]], 7, INK2);
-    else if (expr === 'think' || expr === 'stern')
-      p.stroke([[cx + s * ex - 24, browY + (s < 0 ? 2 : 12)], [cx + s * ex + 24, browY + (s < 0 ? 12 : 2)]], 7, INK2);
-    else p.arc(cx + s * ex, browY + 12, 25, 15, 200, 340, 7, INK2);
-    if (blink > 0.5) { p.stroke([[cx + s * ex - 20, ey], [cx + s * ex + 20, ey]], 7, INK2); continue; }
-    if (expr === 'happy' || expr === 'laugh') { p.arc(cx + s * ex, ey + 8, 21, 17, 195, 345, 8, INK2); continue; }
-    p.dot(cx + s * ex + look * 11, ey, expr === 'wow' ? 11 : 9, INK2);
-    if (expr === 'wow') p.dot(cx + s * ex + look * 11 + 3, ey - 4, 3.5, '#ffffff');
+    if (blink > 0.5) { p.stroke([[cx + s * 46 - 40, ey], [cx + s * 46 + 40, ey]], 9, '#1d1d22'); continue; }
+    p.ell(cx + s * 46, ey, 47, 47, '#ffffff', 6);
+    p.dot(cx + s * 46 + look * 16, ey + 2, 18, '#141414');
   }
-  p.stroke([[cx + look * 6 - 2, ey + 24], [cx + look * 6 + 7, ey + 36], [cx + look * 6 - 2, ey + 42]], 5, INK2);
-  const my = hy + 74;
-  if (expr === 'worried') { p.arc(cx, my + 22, 26, 18, 205, 335, 8, INK2); p.ell(cx + 126, hy - 20, 11, 18, '#57b7e8', 4); p.dot(cx + 122, hy - 28, 3.5, '#ffffff'); }
-  else if (expr === 'smirk') p.stroke([[cx - 28, my + 6], [cx + 6, my - 4], [cx + 34, my - 14]], 8, INK2);
-  else if (expr === 'smile') p.arc(cx, my - 12, 30, 21, 25, 155, 8, INK2);
-  else if (expr === 'happy' || expr === 'laugh') {
-    const mw = expr === 'laugh' ? 38 : 31, mh = expr === 'laugh' ? 30 : 23;
-    p.ell(cx, my, mw, mh, '#5a2320', 6);
-    p.ell(cx, my - mh * 0.45, mw * 0.8, mh * 0.42, '#ffffff', 0);
-    p.stroke([[cx - mw * 0.8, my - mh * 0.18], [cx + mw * 0.8, my - mh * 0.18]], 4, INK2);
-    p.ell(cx, my + mh * 0.55, mw * 0.5, mh * 0.34, '#c25a6a', 0);
-  }
-  else if (expr === 'think') p.stroke([[cx - 24, my], [cx - 8, my - 7], [cx + 8, my], [cx + 24, my - 7]], 7, INK2);
-  else if (expr === 'stern') p.stroke([[cx - 24, my], [cx + 24, my]], 7, INK2);
-  else p.ell(cx, my, 16, 20, '#5a2320', 6);
-  if (expr === 'wow') { p.ell(cx + 132, hy - 34, 12, 20, '#57b7e8', 4); p.dot(cx + 128, hy - 42, 3.5, '#ffffff'); }
-  // penanda peran
-  if (cfg.marker === 'jaka') {
-    // peci kecil hitam + garis kuning, duduk di atas kepala
-    p.poly([[cx - 66, headCy - 92], [cx - 58, headCy - 152], [cx - 30, headCy - 164], [cx + 30, headCy - 164], [cx + 58, headCy - 152], [cx + 66, headCy - 92]], '#26222a', 6);
-    p.stroke([[cx - 64, headCy - 100], [cx + 64, headCy - 100]], 9, '#f2c230');
-    // syal kuning melingkar leher + ujung menjuntai di dada
-    p.poly([[cx + 26, neckY + 18], [cx + 80, neckY + 30], [cx + 72, neckY + 178], [cx + 22, neckY + 166]], '#f2c230', 6);
-    for (let i = 0; i < 4; i++) p.stroke([[cx + 30 + i * 13, neckY + 168 + i * 3], [cx + 30 + i * 13, neckY + 190 + i * 3]], 5, '#c9961a');
-    p.ell(cx, neckY + 8, 82, 34, '#f2c230', 6);
-    p.arc(cx, neckY + 8, 82, 34, 15, 165, 5, '#c9961a');
-  } else if (cfg.marker === 'cap') {
-    const cap = ellPts(cx, headCy - 92, 82, 66, 180, 360, 0, 40);
-    cap.push([cx + 82, headCy - 92], [cx - 82, headCy - 92]);
-    p.poly(cap, cfg.cap, 6);
-    p.stroke([[cx - 96, headCy - 90], [cx + 96, headCy - 90]], 13, cfg.capDark);
-    p.dot(cx, headCy - 158, 11, cfg.capDark);
-  }
+  // mulut
+  const my = headCy + 112;
+  if (expr === 'smile' || expr === 'happy') p.stroke([[cx - 38, my - 16], [cx, my + 18], [cx + 38, my - 16]], 11, '#7a1f1f');
+  else if (expr === 'laugh') { p.ell(cx, my, 42, 34, '#7a1f1f', 6); p.ell(cx, my + 14, 26, 14, '#c25a6a', 0); }
+  else if (expr === 'think') p.stroke([[cx - 26, my], [cx + 26, my - 8]], 9, '#7a1f1f');
+  else p.ell(cx, my, 30, 40, '#7a1f1f', 6);
   p.rot = null;
 };
-
-export const jakaFront = (p, opts = {}) =>
-  stickFront(p, opts, { robe: '#a83a24', robeDark: '#742612', marker: 'jaka' });
 
 // ---------- CICAK card ----------
 export const geckoCard = (p, opts = {}) => {
@@ -2949,11 +2900,90 @@ export const fxCard = (p, kind, opts = {}) => {
   g.restore();
 };
 
-// ---------- PENDUKUNG SATU KELUARGA DESAIN: basis stickFront identik,
-// beda warna jubah + penutup kepala (teman: topi oranye, Ibu: kerudung) ----------
+// ---------- PENDUKUNG SATU BENTUKAN (lock Ajayy 2026-12-19): basis identik jakaFront,
+// beda hanya warna badan, penutup kepala, satu aksesoris ----------
 export const beanFront = (p, opts = {}) => {
-  const { body = '#1f8a8c', bodyDark = '#146264', cap = '#e07a2e', capDark = '#a8541c', hijab = false } = opts;
-  stickFront(p, opts, { robe: body, robeDark: bodyDark, cap, capDark, marker: hijab ? 'hijab' : 'cap' });
+  const { expr = 'wow', blink = 0, look = 0, L = 'hang', R = 'hang', bob = 0, tilt = 0, wv = 0,
+    body = '#1f8a8c', bodyDark = '#146264', cap = '#e07a2e', capDark = '#a8541c', arm = '#14484a',
+    strap = null, glasses = false, peci = false, walk = null, walkAmp = 1 } = opts;
+  const cx = 300, sole = 975, by = bob * 40;
+  p.rot = tilt ? [tilt * Math.PI / 180, cx, 800] : null;
+  const hipY = 800 + by, torsoCy = 650 + by, headCy = 360 + by;
+  // --- gait melangkah (tes-3d-jaka v4/v5): fase dari jarak tempuh, stance linear,
+  // swing Hermite + lift sin^2 -> kaki menapak, tanpa geter/skating ---
+  const WA = 36 * walkAmp, LIFT = 46 * walkAmp;
+  const footAt = (side) => {
+    if (walk == null) return { fx: cx + side * 54, fy: sole - 6, lift: 0 };
+    const u = (((walk + (side < 0 ? 0 : 0.5)) % 1) + 1) % 1;
+    if (u < 0.5) { const t = u / 0.5; return { fx: cx + side * 54 + WA * (1 - 2 * t), fy: sole - 6, lift: 0 }; }
+    const t = (u - 0.5) / 0.5, sn = Math.sin(Math.PI * t) ** 2;
+    return { fx: cx + side * 54 + WA * (-8 * t ** 3 + 12 * t ** 2 - 2 * t - 1), fy: sole - 6 - LIFT * sn, lift: sn };
+  };
+  const legPts = (side) => {
+    const hip = [cx + side * 42, hipY], ft = footAt(side);
+    const knee = [(hip[0] + ft.fx) / 2 + side * 8, (hip[1] + ft.fy) / 2 - 4 - 34 * ft.lift * walkAmp];
+    return { pts: [hip, knee, [ft.fx, ft.fy]], ft };
+  };
+  const legs = [legPts(-1), legPts(1)];
+  const armPts = (side, pose) => {
+    const sh = [cx + side * 92, 560 + by];
+    if (pose === 'up') return [sh, [cx + side * 150, 470 + by], [cx + side * 165, 360 + by]];
+    if (pose === 'point') return [sh, [cx + side * 160, 540 + by], [cx + side * 230, 500 + by]];
+    if (pose === 'palm') return [sh, [cx + side * 170, 560 + by], [cx + side * 245, 545 + by]];
+    if (pose === 'wave') return [sh, [cx + side * 155, 465 + by], [cx + side * (175 + 25 * Math.sin(wv)), 350 + by]];
+    if (pose === 'think') return [sh, [cx + side * 150, 640 + by], [cx + side * 70, 520 + by]];
+    if (pose === 'hold') return [sh, [cx + side * 135, 665 + by], [cx + side * 62, 690 + by]];
+    if (pose === 'pour') return [sh, [cx + side * 165, 520 + by], [cx + side * 235, 455 + by]];
+    if (pose === 'hip') return [sh, [cx + side * 150, 660 + by], [cx + side * 95, 735 + by]];
+    if (walk == null) return [sh, [cx + side * 125, 680 + by], [cx + side * 118, 790 + by]];
+    const u = (((walk + (side < 0 ? 0 : 0.5)) % 1) + 1) % 1;
+    const swE = -23 * walkAmp * Math.cos(2 * Math.PI * (u - 0.015));
+    const swH = -42 * walkAmp * Math.cos(2 * Math.PI * (u - 0.035));
+    const rise = 7 * walkAmp * (0.5 - 0.5 * Math.cos(2 * Math.PI * (u - 0.035)));
+    return [sh, [cx + side * 125 + swE, 680 + by - rise * 0.4], [cx + side * 118 + swH, 790 + by - rise]];
+  };
+  const arms = [armPts(-1, L), armPts(1, R)];
+  for (const lg of legs) p.stroke(lg.pts, 44, '#ffffff');
+  for (const a of arms) p.stroke(a, 40, '#ffffff');
+  p.ell(cx, torsoCy, 122, 172, '#ffffff', 0);
+  p.ell(cx, headCy, 152, 156, '#ffffff', 0);
+  for (const lg of legs) {
+    p.stroke(lg.pts, 20, '#23283d');
+    p.stroke([[lg.ft.fx - 6, lg.ft.fy + 2], [lg.ft.fx + 30, lg.ft.fy + 2 - 10 * lg.ft.lift]], 16, '#23283d');
+  }
+  for (const a of arms) { p.stroke(a, 18, arm); p.dot(a[2][0], a[2][1], 15, '#f3d9b8'); }
+  const tp = ellPts(cx, torsoCy, 106, 156, 0, 360, 0, 48);
+  p.gradFill(tp, body, bodyDark, -2.1);
+  if (strap) p.clip(tp, () => {
+    p.band([[cx - 105, 520 + by], [cx + 105, 790 + by]], strap, 20, 2);
+    p.band([[cx + 105, 520 + by], [cx - 105, 790 + by]], strap, 20, 2);
+    p.dot(cx, 655 + by, 9, '#ffffff');
+  });
+  p.poly(tp, null, 7);
+  const hp = ellPts(cx, headCy, 136, 140, 0, 360, 0, 56);
+  p.shadedFill(hp, '#f3d9b8', '#dfb98d', -2.1, 136);
+  p.poly(hp, null, 7);
+  const capPts = ellPts(cx, headCy - 42, 138, peci ? 92 : 104, 180, 360, 0, 48);
+  capPts.push([cx + 138, headCy - 42], [cx - 138, headCy - 42]);
+  p.shadedFill(capPts, cap, capDark, -2.1, 138);
+  p.poly(capPts, null, 6);
+  p.stroke([[cx - 136, headCy - 40], [cx + 136, headCy - 40]], 17, '#1d1d22');
+  const ey = headCy + 28;
+  for (const s of [-1, 1]) {
+    if (blink > 0.5) { p.stroke([[cx + s * 46 - 40, ey], [cx + s * 46 + 40, ey]], 9, '#1d1d22'); continue; }
+    p.ell(cx + s * 46, ey, 47, 47, '#ffffff', 6);
+    p.dot(cx + s * 46 + look * 16, ey + 2, 18, '#141414');
+  }
+  if (glasses) {
+    for (const s of [-1, 1]) p.ell(cx + s * 46, ey, 56, 56, null, 7);
+    p.stroke([[cx - 8, ey - 6], [cx + 8, ey - 6]], 7, '#1d1d22');
+  }
+  const my = headCy + 112;
+  if (expr === 'smile' || expr === 'happy') p.stroke([[cx - 38, my - 16], [cx, my + 18], [cx + 38, my - 16]], 11, '#7a1f1f');
+  else if (expr === 'laugh') { p.ell(cx, my, 42, 34, '#7a1f1f', 6); p.ell(cx, my + 14, 26, 14, '#c25a6a', 0); }
+  else if (expr === 'think' || expr === 'stern') p.stroke([[cx - 26, my], [cx + 26, my - 8]], 9, '#7a1f1f');
+  else p.ell(cx, my, 30, 40, '#7a1f1f', 6);
+  p.rot = null;
 };
 
 // buku catatan kecil di tangan Jaka (kartu FX, solid, di depan dada)

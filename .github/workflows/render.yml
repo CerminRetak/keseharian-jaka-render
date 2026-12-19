@@ -1,4 +1,4 @@
-name: render-tes-gaya-ref-jaka-v2
+name: render-edukasi-jaka-layangan-plastik
 on: [push, workflow_dispatch]
 jobs:
   render:
@@ -6,7 +6,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        chunk: [0,1,2,3,4,5,6,7]
+        chunk: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -14,8 +14,8 @@ jobs:
       - run: npm install playwright-core@1.65.2 --no-save
       - name: render chunk
         run: |
-          A=$(( ${{ matrix.chunk }} * 149 )); B=$(( A + 148 )); if [ $B -gt 1064 ]; then B=1064; fi
-          VW=540 VH=960 CHROME=$(which google-chrome || which chromium || which chromium-browser) node render.mjs frames "$A-$B" 1 0.92
+          A=$(( ${{ matrix.chunk }} * 120 )); B=$(( A + 119 )); if [ $B -gt 2159 ]; then B=2159; fi
+          CHROME=$(which google-chrome || which chromium || which chromium-browser) node render.mjs frames "$A-$B" 1 0.92
       - uses: actions/upload-artifact@v4
         with:
           name: frames-${{ matrix.chunk }}
