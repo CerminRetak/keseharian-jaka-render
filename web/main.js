@@ -129,12 +129,12 @@ const bucket=makeBucket('#3a7ca8');
 // ember tetangga (muncul di akhir, ikut menampung)
 const bucket2=makeBucket('#7a9a5c'); bucket2.g.position.set(2.6,0,2.5); bucket2.g.scale.setScalar(0.001);
 // baskom cuci beras Ibu + beras putih
-const basin=new THREE.Group(); basin.position.set(-2.15,0,2.9); world.add(basin);
+const basin=new THREE.Group(); basin.position.set(-2.3,0.72,2.55); world.add(basin);
 add(new THREE.CylinderGeometry(0.45,0.3,0.24,16),toon({color:'#b08a52'}),0,0.12,0,basin);
 const riceWater=add(new THREE.CylinderGeometry(0.4,0.4,0.04,16),toon({color:'#e8e2d2'}),0,0.24,0,basin,{cast:false});
 // selokan kanan: parit gelap + air
-add(tbox(1.1,0.06,9,1),toon({color:'#4a4238'}),3.6,0.01,0.5,world,{cast:false});
-add(tbox(0.8,0.05,9,1),toon({color:'#5a8aa8'}),3.6,0.05,0.5,world,{cast:false});
+add(tbox(0.9,0.06,9,1),toon({color:'#4a4238'}),2.95,0.01,0.5,world,{cast:false});
+add(tbox(0.6,0.05,9,1),toon({color:'#5a8aa8'}),2.95,0.05,0.5,world,{cast:false});
 // ---- DUA POT CABAI VS: kiri air biasa, kanan air cucian beras ----
 const makeChili=(x,z)=>{
   const g=new THREE.Group(); g.position.set(x,0,z); world.add(g);
@@ -146,7 +146,7 @@ const makeChili=(x,z)=>{
   const leaves=[];
   for(let i=0;i<9;i++){
     const a=i/9*Math.PI*2, y=0.45+(i%3)*0.28;
-    const lf=add(new THREE.SphereGeometry(0.24,9,7),i%2?leafM:leafL,Math.cos(a)*0.3,y,Math.sin(a)*0.3,plant);
+    const lf=add(new THREE.SphereGeometry(0.24,9,7),(i%2?leafM:leafL).clone(),Math.cos(a)*0.3,y,Math.sin(a)*0.3,plant);
     lf.scale.set(1.3,0.32,0.7); lf.rotation.y=-a; leaves.push(lf);
   }
   const fruits=[];
@@ -157,12 +157,12 @@ const makeChili=(x,z)=>{
   }
   return {g,plant,leaves,fruits};
 };
-const chiliL=makeChili(-1.7,1.35), chiliR=makeChili(1.35,1.35);
+const chiliL=makeChili(-1.15,1.35), chiliR=makeChili(0.95,1.35);
 // mikroba baik: titik cahaya kecil di tanah pot kanan (mekanisme)
 const microbes=[];
 for(let i=0;i<14;i++){
   const m=add(new THREE.SphereGeometry(0.045,7,6),new THREE.MeshBasicMaterial({color:'#ffe9a8',transparent:true,opacity:0}),
-    1.35+Math.cos(i*2.2)*0.45,0.68+(i%3)*0.1,1.35+Math.sin(i*2.2)*0.45,world,{cast:false});
+    0.95+Math.cos(i*2.2)*0.45,0.68+(i%3)*0.1,1.35+Math.sin(i*2.2)*0.45,world,{cast:false});
   m.userData.ndSkip=true; microbes.push(m);
 }
 // aliran tuang air
@@ -191,11 +191,36 @@ const drawSign=(sign,text,sub)=>{
   if(sub){let sf=c.height*0.3; ctx.font=`bold ${sf}px sans-serif`; while(ctx.measureText(sub).width>c.width*0.92&&sf>10){sf-=4;ctx.font=`bold ${sf}px sans-serif`;} ctx.fillText(sub,c.width/2,c.height*0.74);}
   sign.tp.tex.needsUpdate=true;
 };
-const daySign=makeSign(1.35,0.55,-0.2,1.35,-1.1);
-const countL=makeSign(0.85,0.6,-1.7,2.15,1.0);
-const countR=makeSign(0.85,0.6,1.35,2.45,1.0);
+const daySign=makeSign(1.35,0.55,-0.1,1.5,-1.1);
+const countL=makeSign(0.85,0.6,-1.15,2.2,1.0);
+const countR=makeSign(0.85,0.6,0.95,2.5,1.0);
 const vsSign=makeSign(2.0,0.8,0,2.85,-0.6);
 countL.g.scale.setScalar(0.001); countR.g.scale.setScalar(0.001); vsSign.g.scale.setScalar(0.001);
+// ---- v2 sinkron narasi: dapur Ibu, ember air biasa, akar, becek, papan mekanisme ----
+const dapur=new THREE.Group(); dapur.position.set(-2.45,0,0.55); world.add(dapur);
+add(tbox(2.6,2.9,0.18,1.6),M.plaster2,0,1.45,0,dapur);
+for(const rs of[-1,1]){const slab=add(tbox(3.1,0.14,1.5,1.4),M.roof,0,3.15,rs*0.55,dapur);slab.rotation.x=rs*0.55;}
+add(tbox(0.75,0.9,0.1,1),blueGlass,-0.65,1.85,0.12,dapur);
+add(tbox(0.85,0.08,0.3,1),M.wood,0.65,2.05,0.22,dapur);
+for(let i=0;i<3;i++) add(new THREE.CylinderGeometry(0.11,0.09,0.22,10),toon({color:['#b85c38','#7a9a5c','#c8a24a'][i]}),0.38+i*0.28,2.2,0.22,dapur);
+const wajan=add(new THREE.CylinderGeometry(0.3,0.22,0.09,14),metalDark,0.72,1.45,0.18,dapur); wajan.rotation.x=Math.PI/2.3;
+add(tbox(1.9,0.1,0.95,1),M.wood,-2.3,0.68,2.55,world);
+for(const[lx,lz]of[[-3.15,2.2],[-1.45,2.2],[-3.15,2.9],[-1.45,2.9]]) add(tbox(0.1,0.68,0.1,1),fenceDark0,lx,0.34,lz,world);
+const bucketPlain=makeBucket('#9aa0a4'); bucketPlain.water.material.color.set('#cfe2ea');
+const mechSign=makeSign(1.7,0.72,0.55,2.5,0.4); mechSign.g.scale.setScalar(0.001);
+const calSign=makeSign(1.55,0.72,-0.1,2.55,0.2); calSign.g.scale.setScalar(0.001);
+// akar putih di muka pot kanan + mikroba tanah
+const roots=new THREE.Group(); roots.position.set(0.95,0.62,1.78); world.add(roots);
+for(let i=0;i<7;i++){const r=add(new THREE.CylinderGeometry(0.016,0.008,0.5,5),toon({color:'#f2e8d2'}),(i-3)*0.09,-0.24,0,roots,{cast:false});r.rotation.z=(i-3)*0.22;}
+roots.scale.setScalar(0.001);
+// tanah becek + garis bau
+const mud=add(new THREE.CylinderGeometry(0.8,0.9,0.05,16),toon({color:'#4a3626'}),0.95,0.03,2.7,world,{cast:false}); mud.scale.setScalar(0.001);
+const smells=[];
+for(let i=0;i<3;i++){const sm=add(new THREE.TorusGeometry(0.16,0.02,6,14,Math.PI*1.2),new THREE.MeshBasicMaterial({color:'#8a9a6a',transparent:true,opacity:0}),0.65+i*0.3,1.05,2.7,world,{cast:false});sm.userData.ndSkip=true;smells.push(sm);}
+// partikel pati/vitamin melayang di atas ember biru
+const particles=[];
+for(let i=0;i<16;i++){const p=add(new THREE.SphereGeometry(0.04,7,6),new THREE.MeshBasicMaterial({color:i%2?'#fff3c8':'#c8e8ff',transparent:true,opacity:0}),0,-10,0,world,{cast:false});p.userData.ndSkip=true;particles.push(p);}
+
 
 // ---- rumah plaster atap merah di kejauhan (kiri belakang) ----
 const house = new THREE.Group(); house.position.set(-6.2, 0, -12); house.rotation.y = 0.18; world.add(house);
@@ -364,34 +389,57 @@ function worldState(S, f) {
   const W = worldAt(f);
   bucket.g.position.set(W.bucket.x, W.bucket.y, W.bucket.z);
   bucket.g.rotation.z = W.bucket.tilt;
+  bucket.water.visible = W.bucket.water > 0.05;
   bucket.water.material.color.set(W.milky > 0.5 ? '#f2eee2' : '#cfe2ea');
-  bucket2.g.scale.setScalar(Math.max(0.001, W.neighborBucket));
-  bucket2.g.position.x = 2.6 - W.neighborBucket * 0.5;
-  // tanaman: kanan tumbuh, kiri tetap; daun melambai pelan
+  bucket2.g.position.set(W.bucket2.x, W.bucket2.y, W.bucket2.z);
+  bucket2.g.rotation.z = W.bucket2.tilt;
+  bucket2.water.visible = W.bucket2.water > 0.05;
+  bucket2.water.material.color.set(W.bucket2.milky > 0.5 ? '#f2eee2' : '#cfe2ea');
+  bucketPlain.g.position.set(W.plain.x, W.plain.y, W.plain.z);
+  bucketPlain.g.rotation.z = W.plain.tilt;
+  basin.position.set(W.basin.x, W.basin.y, W.basin.z);
+  basin.rotation.z = W.basin.tilt;
+  riceWater.material.color.set(W.milky > 0.5 ? '#f6f1e2' : '#d8e4e8');
   chiliR.plant.scale.setScalar(W.growthR);
-  chiliL.plant.scale.setScalar(0.92);
+  chiliL.plant.scale.setScalar(W.growthL);
+  chiliR.leaves.forEach((lf) => lf.material.color.set(W.leafR > 0.5 ? '#4e8a3a' : '#5c7a48'));
+  chiliL.leaves.forEach((lf) => lf.material.color.set(W.leafL > 0.5 ? '#7a8a52' : '#5c7a48'));
   [...chiliL.leaves, ...chiliR.leaves].forEach((lf, i) => { lf.rotation.z = Math.sin(f * 0.05 + i * 1.4) * 0.05; });
   chiliR.fruits.forEach((fr, i) => fr.scale.setScalar(Math.max(0.001, clamp(W.fruitR * 23 - i))));
   chiliL.fruits.forEach((fr, i) => fr.scale.setScalar(i < 7 ? Math.max(0.001, clamp(W.fruitL * 7 - i)) * 0.7 : 0.001));
   microbes.forEach((m, i) => {
-    m.material.opacity = W.microbes * 0.9;
+    m.material.opacity = W.microbes * 0.95;
     m.position.y = 0.68 + (i % 3) * 0.1 + Math.sin(f * 0.08 + i * 2) * 0.05;
   });
-  // tuang: aliran dari ember ke pot tujuan
-  if (W.pour) {
-    const tx = W.pour === 1 ? -1.7 : 1.35;
-    pourStream.position.set((W.bucket.x + tx) / 2 + 0.25, 0.95, 1.85);
-    pourStream.rotation.z = W.pour === 1 ? 0.7 : -0.35;
+  roots.scale.setScalar(Math.max(0.001, W.roots));
+  mud.scale.set(Math.max(0.001, W.mud), 1, Math.max(0.001, W.mud));
+  smells.forEach((sm, i) => { sm.material.opacity = W.mud * 0.85; sm.position.y = 0.95 + Math.sin(f * 0.07 + i * 2.1) * 0.09; sm.rotation.z = Math.sin(f * 0.05 + i) * 0.4; });
+  particles.forEach((p, i) => {
+    p.material.opacity = W.particles * 0.95;
+    const a = i * 2.4 + f * 0.03;
+    p.position.set(W.bucket.x + Math.cos(a) * 0.3, W.bucket.y + 0.78 + (i % 4) * 0.16 + Math.sin(f * 0.06 + i * 1.7) * 0.05, W.bucket.z + Math.sin(a) * 0.3);
+  });
+  if (W.pour.on) {
+    const a = new THREE.Vector3(...W.pour.from), b = new THREE.Vector3(...W.pour.to);
+    const d = b.clone().sub(a), len = d.length();
+    pourStream.scale.set(1, len / 0.85, 1);
+    pourStream.position.copy(a).addScaledVector(d, 0.5);
+    pourStream.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+    pourStream.material.color.set(W.pour.col);
     pourStream.visible = true;
   } else pourStream.visible = false;
-  // papan
   daySign.g.visible = !!W.day;
   if (W.day) drawSign(daySign, W.day, '');
-  countL.g.scale.setScalar(Math.max(0.001, W.counts));
-  countR.g.scale.setScalar(Math.max(0.001, W.counts));
-  if (W.counts > 0) { drawSign(countL, '7', 'AIR BIASA'); drawSign(countR, '23', 'CUCIAN BERAS'); }
+  countL.g.scale.setScalar(Math.max(0.001, W.countL * 1.6));
+  countR.g.scale.setScalar(Math.max(0.001, W.countR * 1.6));
+  if (W.countL > 0) drawSign(countL, '7', 'AIR BIASA');
+  if (W.countR > 0) drawSign(countR, '23', 'CUCIAN BERAS');
   vsSign.g.scale.setScalar(Math.max(0.001, W.vs));
   if (W.vs > 0) drawSign(vsSign, 'BUANG vs SIMPAN', 'KAMU TIM MANA?');
+  mechSign.g.scale.setScalar(Math.max(0.001, W.mech));
+  if (W.mech > 0) drawSign(mechSign, W.mechText, W.mechSub);
+  calSign.g.scale.setScalar(Math.max(0.001, W.cal));
+  if (W.cal > 0) drawSign(calSign, '2-3x SEMINGGU', 'JANGAN TIAP HARI');
 }
 function drawActors(list, cam) {
   cards.forEach((c) => { c.mesh.visible = c.blob.visible = false; });
