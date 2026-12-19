@@ -116,26 +116,26 @@ const ground = add(new THREE.PlaneGeometry(340, 340), M.grass, 0, -0.04, -6, wor
 add(tbox(16, 0.12, 12, 1.6), M.stone, 0, 0.02, 1.6, world);
 add(tbox(9, 0.16, 2.6, 1.2), M.dirt, -0.6, 0.04, -1.7, world);            // bedeng belakang pot
 for (let i = 0; i < 7; i++) {                                              // batu pijakan depan
-  const st = add(new THREE.CylinderGeometry(0.42, 0.48, 0.09, 9), M.stone, -3.6 + i * 1.2, 0.1, 5.1, world);
+  const st = add(new THREE.CylinderGeometry(0.26, 0.3, 0.07, 9), M.stone, -3.6 + i * 1.2, 0.1, 5.1, world);
   st.rotation.y = i * 0.7;
 }
 // ---- tanaman cabai (batang + cabang + daun + cabai) ----
 const chiliPlant = (parent, s, nLeaf, nChili) => {
   const g = new THREE.Group(); parent.add(g);
-  const stem = add(new THREE.CylinderGeometry(0.035 * s, 0.055 * s, 1.05 * s, 7), stemM, 0, 0.52 * s, 0, g);
+  const stem = add(new THREE.CylinderGeometry(0.03 * s, 0.045 * s, 0.85 * s, 7), stemM, 0, 0.42 * s, 0, g);
   const r = P.rng(40 + nLeaf);
   const leaves = [], chilies = [];
   for (let i = 0; i < nLeaf; i++) {
-    const a = r() * Math.PI * 2, h = (0.45 + r() * 0.75) * s, rad = (0.16 + r() * 0.34) * s;
-    const lf = add(new THREE.SphereGeometry(0.17 * s, 8, 6), i % 2 ? leafM : leafL,
+    const a = r() * Math.PI * 2, h = (0.3 + r() * 0.6) * s, rad = (0.1 + r() * 0.26) * s;
+    const lf = add(new THREE.SphereGeometry(0.12 * s, 8, 6), i % 2 ? leafM : leafL,
       Math.cos(a) * rad, h, Math.sin(a) * rad, g);
     lf.scale.set(1.25, 0.38, 0.75); lf.rotation.y = -a; lf.rotation.z = 0.35;
     leaves.push(lf);
     beamBetween([0, h - 0.12 * s, 0], [Math.cos(a) * rad * 0.85, h - 0.02 * s, Math.sin(a) * rad * 0.85], 0.028 * s, stemM, g);
   }
   for (let i = 0; i < nChili; i++) {
-    const a = (i / nChili) * Math.PI * 2 + 0.5, h = (0.55 + (i % 3) * 0.22) * s, rad = 0.34 * s;
-    const ch = add(new THREE.ConeGeometry(0.055 * s, 0.3 * s, 8), chiliG.clone(),
+    const a = (i / nChili) * Math.PI * 2 + 0.5, h = (0.35 + (i % 3) * 0.18) * s, rad = 0.26 * s;
+    const ch = add(new THREE.ConeGeometry(0.035 * s, 0.16 * s, 8), chiliG.clone(),
       Math.cos(a) * rad, h, Math.sin(a) * rad, g);
     ch.rotation.x = Math.PI; ch.rotation.z = Math.cos(a) * 0.4;
     chilies.push(ch);
@@ -144,17 +144,17 @@ const chiliPlant = (parent, s, nLeaf, nChili) => {
 };
 const pot = (x, z, s) => {
   const g = new THREE.Group(); g.position.set(x, 0.08, z); world.add(g);
-  add(new THREE.CylinderGeometry(0.52 * s, 0.38 * s, 0.78 * s, 14), terra, 0, 0.39 * s, 0, g);
-  add(new THREE.CylinderGeometry(0.58 * s, 0.55 * s, 0.16 * s, 14), terraDark, 0, 0.82 * s, 0, g);
-  add(new THREE.CylinderGeometry(0.5 * s, 0.5 * s, 0.07 * s, 14), soilM, 0, 0.9 * s, 0, g);
+  add(new THREE.CylinderGeometry(0.27 * s, 0.2 * s, 0.4 * s, 14), terra, 0, 0.2 * s, 0, g);
+  add(new THREE.CylinderGeometry(0.3 * s, 0.28 * s, 0.09 * s, 14), terraDark, 0, 0.43 * s, 0, g);
+  add(new THREE.CylinderGeometry(0.26 * s, 0.26 * s, 0.05 * s, 14), soilM, 0, 0.47 * s, 0, g);
   return g;
 };
 // HERO pot cabai + BOTOL TERBALIK BESAR (prop utama, jelas sejak hook)
 const heroPot = pot(-3.5, 0.1, 0.95);
-const heroPlant = chiliPlant(heroPot, 1.35, 22, 9); heroPlant.g.position.set(-0.28, 1.1, 0);
-const moistDisc = add(new THREE.CylinderGeometry(0.42, 0.42, 0.03, 14), soilWet, 0.3, 1.14, 0, heroPot, { cast: false });
+const heroPlant = chiliPlant(heroPot, 0.78, 22, 9); heroPlant.g.position.set(-0.1, 0.45, 0);
+const moistDisc = add(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 14), soilWet, 0.1, 0.49, 0, heroPot, { cast: false });
 moistDisc.scale.set(0.25, 1, 0.25);
-const bottleG = new THREE.Group(); bottleG.position.set(0.38, 1.12, 0.12); heroPot.add(bottleG);
+const bottleG = new THREE.Group(); bottleG.position.set(0.15, 0.47, 0.08); bottleG.scale.setScalar(0.23); heroPot.add(bottleG);
 const bottleMat = new THREE.MeshBasicMaterial({ color: '#cfeefc', transparent: true, opacity: 0.30 });
 const bottleWaterMat = new THREE.MeshBasicMaterial({ color: '#1593d8' });
 add(new THREE.CylinderGeometry(0.09, 0.09, 0.14, 10), toon({ color: '#d92b20' }), 0, 0.02, 0, bottleG); // tutup merah di tanah
@@ -170,11 +170,11 @@ const bottleHi = add(tbox(0.05, 0.85, 0.02, 1), toon({ color: '#ffffff', emissiv
 // tetes air dari tutup botol ke tanah (muncul saat menetes)
 const drops = [];
 for (let i = 0; i < 5; i++) {
-  const d = add(new THREE.SphereGeometry(0.045, 8, 8), bottleWaterMat, 0.38, 1.0, 0.12, heroPot, { cast: false });
+  const d = add(new THREE.SphereGeometry(0.02, 8, 8), bottleWaterMat, 0.15, 0.46, 0.08, heroPot, { cast: false });
   d.scale.y = 1.5; drops.push(d);
 }
 // akar bercahaya di muka pot saat mekanisme (garis menyebar, di depan pot, tidak menembus)
-const rootG = new THREE.Group(); rootG.position.set(0, 0.55, 0.72); heroPot.add(rootG);
+const rootG = new THREE.Group(); rootG.position.set(0, 0.28, 0.34); rootG.scale.setScalar(0.5); heroPot.add(rootG);
 for (let i = 0; i < 7; i++) {
   const a = -0.9 + i * 0.3;
   beamBetween([0.3, 0.5, 0], [0.3 + Math.sin(a) * 0.55, 0.5 - Math.cos(a) * 0.5, 0], 0.03,
@@ -183,13 +183,13 @@ for (let i = 0; i < 7; i++) {
 rootG.scale.setScalar(0.001);
 // pot tetangga (teman) — layu hari 5
 const nbPot = pot(5.3, 0.55, 1.0);
-const nbPlant = chiliPlant(nbPot, 1.15, 17, 6); nbPlant.g.position.set(0, 0.95, 0);
+const nbPlant = chiliPlant(nbPot, 0.68, 17, 6); nbPlant.g.position.set(0, 0.45, 0);
 // barisan pot lain kiri + belakang (kebun padat)
 for (const [x, z, s] of [[3.9, 0.1, 0.95], [-1.8, -1.7, 0.85], [0.4, -1.8, 0.9], [2.4, -1.7, 0.85], [-4.6, -1.6, 0.9]]) {
-  const p = pot(x, z, s); const pl = chiliPlant(p, s * 1.1, 13, 4); pl.g.position.y = 0.92 * s;
+  const p = pot(x, z, s); const pl = chiliPlant(p, s * 0.68, 13, 4); pl.g.position.y = 0.45 * s;
 }
 // gayung/ember siram teman (bergerak saat menyiram) + semprotan air
-const bucketG = new THREE.Group(); bucketG.position.set(3.65, 0.08, 0.85); world.add(bucketG);
+const bucketG = new THREE.Group(); bucketG.position.set(3.65, 0.08, 0.85); bucketG.scale.setScalar(0.62); world.add(bucketG);
 add(new THREE.CylinderGeometry(0.34, 0.27, 0.52, 12), toon({ color: '#2e7ab8' }), 0, 0.26, 0, bucketG);
 add(new THREE.CylinderGeometry(0.31, 0.31, 0.05, 12), bottleWaterMat, 0, 0.5, 0, bucketG, { cast: false });
 const bHandle = add(new THREE.TorusGeometry(0.32, 0.03, 6, 16, Math.PI), metalDark, 0, 0.52, 0, bucketG);
@@ -200,16 +200,16 @@ for (let i = 0; i < 26; i++) {
 }
 // selang melingkar di tanah kanan + keran
 for (let i = 0; i < 3; i++) {
-  const hose = add(new THREE.TorusGeometry(0.55 - i * 0.13, 0.055, 7, 24), toon({ color: '#3a7a4a' }), 5.3, 0.14 + i * 0.1, 2.6, world);
+  const hose = add(new THREE.TorusGeometry(0.34 - i * 0.08, 0.035, 7, 24), toon({ color: '#3a7a4a' }), 5.3, 0.12 + i * 0.07, 2.6, world);
   hose.rotation.x = Math.PI / 2;
 }
-add(tbox(0.14, 0.85, 0.14, 1), metalDark, 5.3, 0.5, 1.55, world);
-add(new THREE.CylinderGeometry(0.05, 0.05, 0.4, 8), metal, 5.3, 0.95, 1.72, world).rotation.x = Math.PI / 2;
+add(tbox(0.1, 0.55, 0.1, 1), metalDark, 5.3, 0.35, 1.55, world);
+add(new THREE.CylinderGeometry(0.035, 0.035, 0.28, 8), metal, 5.3, 0.62, 1.68, world).rotation.x = Math.PI / 2;
 // bola teman (sore)
-const ball = add(new THREE.SphereGeometry(0.3, 14, 12), toon({ color: '#d92b20' }), 2.6, -10, 3.0, world);
-const ballStripe = add(new THREE.TorusGeometry(0.3, 0.045, 6, 20), white, 0, 0, 0, ball, { cast: false });
+const ball = add(new THREE.SphereGeometry(0.17, 14, 12), toon({ color: '#d92b20' }), 2.6, -10, 3.0, world);
+const ballStripe = add(new THREE.TorusGeometry(0.17, 0.03, 6, 20), white, 0, 0, 0, ball, { cast: false });
 // penggaris Jaka (muncul saat mengukur)
-const ruler = add(tbox(0.09, 1.15, 0.03, 1), toon({ color: '#f4d98a' }), -0.95, 0.95, 1.95, world);
+const ruler = add(tbox(0.06, 0.6, 0.02, 1), toon({ color: '#f4d98a' }), -0.95, 0.6, 1.95, world);
 ruler.rotation.z = 0.18; ruler.scale.setScalar(0.001);
 // ---- rumah belakang kiri ----
 const house = new THREE.Group(); house.position.set(-4.6, 0.08, -6.2); house.rotation.y = 0.22; world.add(house);
@@ -239,7 +239,7 @@ const signTxt = textPlane(2.9, 0.62, (g, W, H) => {
 });
 signTxt.redraw(); signTxt.mesh.position.set(0, 2.25, 0.34); warung.add(signTxt.mesh);
 // timbangan di meja: badan + dial + jarum + piringan cabai
-const scaleG = new THREE.Group(); scaleG.position.set(0.15, 1.01, 0.85); warung.add(scaleG);
+const scaleG = new THREE.Group(); scaleG.position.set(0.15, 1.01, 0.85); scaleG.scale.setScalar(0.42); warung.add(scaleG);
 add(tbox(0.62, 0.78, 0.5, 1), toon({ color: '#c23b2e' }), 0, 0.39, 0, scaleG);
 const dial = add(new THREE.CylinderGeometry(0.27, 0.27, 0.07, 20), white, 0, 0.5, 0.27, scaleG);
 dial.rotation.x = Math.PI / 2;
@@ -249,15 +249,15 @@ add(new THREE.CylinderGeometry(0.05, 0.05, 0.34, 8), metalDark, 0, 0.95, 0, scal
 add(new THREE.CylinderGeometry(0.42, 0.3, 0.1, 14), metal, 0, 1.16, 0, scaleG);
 const scaleChilies = [];
 for (let i = 0; i < 10; i++) {
-  const a = i * 2.4, ch = add(new THREE.ConeGeometry(0.05, 0.28, 7), chiliR,
+  const a = i * 2.4, ch = add(new THREE.ConeGeometry(0.035, 0.16, 7), chiliR,
     Math.cos(a) * 0.18, 1.28 + (i % 3) * 0.05, Math.sin(a) * 0.18, scaleG, { cast: false });
   ch.rotation.set(Math.PI / 2.4, a, 0); ch.scale.setScalar(0.001); scaleChilies.push(ch);
 }
 // keranjang cabai di meja
-add(new THREE.CylinderGeometry(0.42, 0.32, 0.4, 12), toon({ color: '#a87a48' }), 1.15, 1.21, 0.85, warung);
+add(new THREE.CylinderGeometry(0.24, 0.18, 0.24, 12), toon({ color: '#a87a48' }), 1.15, 1.13, 0.85, warung);
 for (let i = 0; i < 8; i++) {
-  const a = i * 1.9, ch = add(new THREE.ConeGeometry(0.05, 0.28, 7), i % 3 ? chiliR : chiliG,
-    1.15 + Math.cos(a) * 0.2, 1.48, 0.85 + Math.sin(a) * 0.2, warung, { cast: false });
+  const a = i * 1.9, ch = add(new THREE.ConeGeometry(0.035, 0.16, 7), i % 3 ? chiliR : chiliG,
+    1.15 + Math.cos(a) * 0.12, 1.3, 0.85 + Math.sin(a) * 0.12, warung, { cast: false });
   ch.rotation.set(Math.PI / 2.2, a, 0);
 }
 // ---- buku catatan BESAR terbuka (mekanisme, tengah belakang) ----
@@ -303,7 +303,7 @@ bookTxt.redraw(); bookG.add(bookTxt.mesh);
 add(tbox(3.75, 2.85, 0.09, 1), toon({ color: '#c23b2e' }), 0, 0, -0.07, bookG);
 bookG.scale.setScalar(0.001);
 // ---- end card IKUTI ----
-const endG = new THREE.Group(); endG.position.set(3.1, 3.35, -2.7); world.add(endG);
+const endG = new THREE.Group(); endG.position.set(3.1, 2.7, -2.7); world.add(endG);
 const endTxt = textPlane(3.9, 2.2, (g, W, H) => {
   g.fillStyle = '#1e4a2e'; g.fillRect(0, 0, W, H);
   g.strokeStyle = '#ffd94a'; g.lineWidth = 14; g.strokeRect(18, 18, W - 36, H - 36);
@@ -321,7 +321,7 @@ endG.scale.setScalar(0.001);
 // ---- lingkungan padat: pagar bambu, pohon pisang, semak, bunga, gunung, awan ----
 for (let i = 0; i < 17; i++) {
   const x = -9.6 + i * 1.2;
-  add(new THREE.CylinderGeometry(0.06, 0.06, 1.25, 7), toon({ color: '#c8a86a' }), x, 0.7, -4.6, world);
+  add(new THREE.CylinderGeometry(0.05, 0.05, 1.1, 7), toon({ color: '#c8a86a' }), x, 0.62, -4.6, world);
 }
 for (const ry of [0.45, 1.05]) {
   const rail = add(new THREE.CylinderGeometry(0.045, 0.045, 19.6, 7), toon({ color: '#b8945a' }), 0, ry, -4.6, world);
@@ -332,20 +332,20 @@ const banana = (x, z, s) => {
   add(new THREE.CylinderGeometry(0.16, 0.24, 2.9, 8), toon({ color: '#7aa85a' }), 0, 1.45, 0, g);
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * Math.PI * 2;
-    const lf = add(new THREE.SphereGeometry(1.15, 8, 6), i % 2 ? leafM : leafL,
-      Math.cos(a) * 1.05, 3.15 - Math.abs(Math.sin(a)) * 0.25, Math.sin(a) * 1.05, g);
-    lf.scale.set(1.5, 0.12, 0.42); lf.rotation.y = -a; lf.rotation.z = Math.cos(a) * 0.45;
+    const lf = add(new THREE.SphereGeometry(0.85, 8, 6), i % 2 ? leafM : leafL,
+      Math.cos(a) * 0.85, 3.05 - Math.abs(Math.sin(a)) * 0.25, Math.sin(a) * 0.85, g);
+    lf.scale.set(1.35, 0.12, 0.4); lf.rotation.y = -a; lf.rotation.z = Math.cos(a) * 0.45;
   }
 };
-banana(-8.2, -3.4, 1.25); banana(8.6, -4.2, 1.4); banana(-7.4, 3.8, 1.0); banana(8.0, 4.6, 1.1);
+banana(-8.2, -3.4, 0.95); banana(8.6, -4.2, 1.05); banana(-7.4, 3.8, 0.8); banana(8.0, 4.6, 0.85);
 for (const [x, z, s] of [[-6.4, 1.8, 0.9], [6.8, 0.6, 1.0], [-5.8, -3.6, 0.85], [6.2, -5.4, 0.95], [-6.8, 4.6, 0.55], [6.8, 4.6, 0.55]]) {
-  const b = add(new THREE.SphereGeometry(s, 10, 8), M.bush, x, s * 0.55, z, world); b.scale.y = 0.65;
+  const b = add(new THREE.SphereGeometry(s * 0.62, 10, 8), M.bush, x, s * 0.36, z, world); b.scale.y = 0.65;
 }
 const flowerCols = ['#e86a9a', '#ffd94a', '#e86a4a', '#c28ae8'];
 for (let i = 0; i < 26; i++) {
   const r = P.rng(200 + i), x = -7 + r() * 14, z = 0.75 + r() * 0.4;
-  add(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 5), stemM, x, 0.28, z, world, { cast: false });
-  add(new THREE.SphereGeometry(0.09, 8, 6), toon({ color: flowerCols[i % 4] }), x, 0.52, z, world, { cast: false });
+  add(new THREE.CylinderGeometry(0.015, 0.015, 0.28, 5), stemM, x, 0.22, z, world, { cast: false });
+  add(new THREE.SphereGeometry(0.055, 8, 6), toon({ color: flowerCols[i % 4] }), x, 0.39, z, world, { cast: false });
 }
 const mountain = (x, z, r, h, mat) => {
   add(new THREE.ConeGeometry(r, h, 9), mat, x, h / 2 - 0.05, z, world);
@@ -384,7 +384,7 @@ for (let i = 0; i < 5; i++) {
   add(tbox(7.6 - i * 0.6, 0.06, 0.55, 1), waterM, -8.0 + i * 0.3, 0.38 + i * 0.4, 1.25 - i * 1.7, world, { cast: false });
   for (let j = 0; j < 16; j++) {
     const r = P.rng(500 + i * 31 + j);
-    const tuft = add(new THREE.ConeGeometry(0.16, 0.62, 6), j % 2 ? riceL : riceM,
+    const tuft = add(new THREE.ConeGeometry(0.11, 0.42, 6), j % 2 ? riceL : riceM,
       -11.0 + r() * 6.8, 0.62 + i * 0.4, 0.1 - i * 1.7 + r() * 1.1, world, { cast: false });
     tuft.rotation.z = (r() - 0.5) * 0.35;
   }
@@ -404,10 +404,10 @@ for (const sx of [-0.72, 0.72]) for (let i = 0; i < 5; i++) {
 // rumah desa tambahan tengah-belakang (variasi warna atap/dinding)
 const miniHouse = (x, z, s, wall, roofC, rot) => {
   const g = new THREE.Group(); g.position.set(x, 0.08, z); g.rotation.y = rot; g.scale.setScalar(s); world.add(g);
-  add(tbox(3.4, 2.2, 2.6, 1.4), toon({ color: wall }), 0, 1.1, 0, g);
-  for (const rs of [-1, 1]) { const sl = add(tbox(3.9, 0.14, 1.9, 1.2), toon({ color: roofC }), 0, 2.72, rs * 0.72, g); sl.rotation.x = rs * 0.6; }
-  add(tbox(0.8, 1.6, 0.12, 1), M.door, -0.7, 0.8, 1.34, g);
-  add(tbox(0.8, 0.8, 0.12, 1), blueGlass, 0.8, 1.35, 1.34, g);
+  add(tbox(3.6, 2.8, 2.8, 1.4), toon({ color: wall }), 0, 1.4, 0, g);
+  for (const rs of [-1, 1]) { const sl = add(tbox(4.1, 0.14, 2.1, 1.2), toon({ color: roofC }), 0, 3.35, rs * 0.8, g); sl.rotation.x = rs * 0.6; }
+  add(tbox(0.9, 2.05, 0.12, 1), M.door, -0.8, 1.03, 1.44, g);
+  add(tbox(1.0, 1.0, 0.12, 1), blueGlass, 0.85, 1.7, 1.44, g);
 };
 miniHouse(-1.6, -6.8, 1.0, '#f2e2c4', '#b85c38', 0.12);
 miniHouse(2.2, -7.6, 0.9, '#cfe4f2', '#b85c38', -0.1);
@@ -416,23 +416,23 @@ miniHouse(-8.8, -6.0, 0.95, '#e8f0d0', '#c23b2e', 0.3);
 // tiang lampu jalan desa (di belakang jalur Jaka, tidak menembus karakter)
 for (const lx of [-5.4, -1.8, 1.9, 5.6]) {
   add(new THREE.CylinderGeometry(0.06, 0.08, 3.1, 7), metalDark, lx, 1.63, 0.35, world);
-  add(new THREE.SphereGeometry(0.19, 10, 8), toon({ color: '#ffe9a8', emissive: '#c8901a', emissiveIntensity: 0.55 }), lx, 3.28, 0.35, world, { cast: false });
-  add(new THREE.ConeGeometry(0.34, 0.26, 9), metalDark, lx, 3.52, 0.35, world);
+  add(new THREE.SphereGeometry(0.14, 10, 8), toon({ color: '#ffe9a8', emissive: '#c8901a', emissiveIntensity: 0.55 }), lx, 3.28, 0.35, world, { cast: false });
+  add(new THREE.ConeGeometry(0.26, 0.2, 9), metalDark, lx, 3.48, 0.35, world);
 }
 // papan penunjuk arah + karung garam di warung
-add(new THREE.CylinderGeometry(0.06, 0.06, 2.0, 7), trunkM, 3.15, 1.08, 0.5, world);
-const dirSign = textPlane(1.55, 0.42, (g, W, H) => {
+add(new THREE.CylinderGeometry(0.05, 0.05, 1.85, 7), trunkM, 3.15, 1.0, 0.5, world);
+const dirSign = textPlane(1.2, 0.34, (g, W, H) => {
   g.fillStyle = '#7a4a22'; g.fillRect(0, 0, W, H); g.textAlign = 'center';
   g.fillStyle = '#fff3d0'; g.font = '900 92px DejaVu Sans, sans-serif'; g.fillText('WARUNG →', W / 2, H / 2 + 34);
 });
-dirSign.redraw(); dirSign.mesh.position.set(3.15, 1.92, 0.56); world.add(dirSign.mesh);
-const salt = add(new THREE.SphereGeometry(0.42, 12, 9), white, 3.55, 0.42, 1.15, world); salt.scale.set(1, 0.85, 0.8);
-add(new THREE.CylinderGeometry(0.2, 0.26, 0.22, 10), toon({ color: '#d8c8a8' }), 3.55, 0.82, 1.15, world);
-const garamLbl = textPlane(0.72, 0.34, (g, W, H) => {
+dirSign.redraw(); dirSign.mesh.position.set(3.15, 1.68, 0.56); world.add(dirSign.mesh);
+const salt = add(new THREE.SphereGeometry(0.27, 12, 9), white, 3.55, 0.34, 1.15, world); salt.scale.set(1, 0.95, 0.75);
+add(new THREE.CylinderGeometry(0.12, 0.16, 0.14, 10), toon({ color: '#d8c8a8' }), 3.55, 0.62, 1.15, world);
+const garamLbl = textPlane(0.46, 0.23, (g, W, H) => {
   g.fillStyle = '#fff8ea'; g.fillRect(0, 0, W, H); g.textAlign = 'center';
   g.fillStyle = '#b03a2e'; g.font = '900 150px DejaVu Sans, sans-serif'; g.fillText('GARAM', W / 2, H / 2 + 54);
 });
-garamLbl.redraw(); garamLbl.mesh.position.set(3.55, 0.42, 1.52); world.add(garamLbl.mesh);
+garamLbl.redraw(); garamLbl.mesh.position.set(3.55, 0.34, 1.37); world.add(garamLbl.mesh);
 // pohon rindang + semak/bunga di sepanjang jalan (kedalaman depan-belakang)
 const shadeTree = (x, z, s) => {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); world.add(g);
@@ -445,13 +445,13 @@ shadeTree(-6.6, -1.2, 1.15); shadeTree(6.9, -1.6, 1.25); shadeTree(-3.4, -5.6, 1
 for (let i = 0; i < 30; i++) {
   const r = P.rng(900 + i), x = -8 + r() * 16, z = -0.9 + r() * 0.5;
   
-  add(new THREE.CylinderGeometry(0.02, 0.02, 0.42, 5), stemM, x, 0.29, z, world, { cast: false });
-  add(new THREE.SphereGeometry(0.1, 8, 6), toon({ color: flowerCols[i % 4] }), x, 0.56, z, world, { cast: false });
+  add(new THREE.CylinderGeometry(0.015, 0.015, 0.3, 5), stemM, x, 0.23, z, world, { cast: false });
+  add(new THREE.SphereGeometry(0.06, 8, 6), toon({ color: flowerCols[i % 4] }), x, 0.42, z, world, { cast: false });
 }
 // rumpun padi foreground tepi frame (parallax, jauh dari jalur karakter)
 for (const cx of [-6.9, 6.9]) for (let i = 0; i < 12; i++) {
   const r = P.rng(1200 + i + (cx > 0 ? 50 : 0));
-  const st = add(new THREE.ConeGeometry(0.13, 1.15, 6), i % 2 ? riceL : riceM, cx + (r() - 0.5) * 1.3, 0.6, 5.9 + r() * 0.7, world, { cast: false });
+  const st = add(new THREE.ConeGeometry(0.1, 0.65, 6), i % 2 ? riceL : riceM, cx + (r() - 0.5) * 1.3, 0.36, 5.9 + r() * 0.7, world, { cast: false });
   st.rotation.z = (r() - 0.5) * 0.4;
 }
 
@@ -616,7 +616,7 @@ function worldState(S, f) {
   bookG.position.y = 2.75 + Math.sin(f * 0.04) * 0.03 * W.book;
   scaleChilies.forEach((ch, i) => ch.scale.setScalar(Math.max(0.001, clamp(W.basket * 1.5 - i * 0.05))));
   needle.rotation.z = -W.needle * 2.0 + 0.9;
-  endG.scale.setScalar(Math.max(0.001, W.endcard));
+  endG.scale.setScalar(Math.max(0.001, W.endcard * 0.8));
   for (const [i, g] of nearClouds.entries()) g.position.x = g.userData.x0 + Math.sin(f * 0.0022 + i * 1.7) * 1.6;
 }
 function drawActors(list, cam) {

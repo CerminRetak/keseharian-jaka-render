@@ -117,7 +117,7 @@ export const fxAt = (f, T) => {
   const tag = (a, b, text, pos, s = 1.05) => {
     if (f >= a && f < b) FX('tag', pos, s, { text, t: q(ramp(f, a, a + 25) * (1 - ramp(f, b - 30, b))) });
   };
-  tag(10, 175, 'LEBIH TINGGI?', [-3.35, 2.48, 2.6], 0.85);
+  tag(10, 175, 'GARAM HABIS!', [-3.35, 2.48, 2.6], 0.85);
   tag(190, 330, 'BELI GARAM', [-2.6, 2.48, 2.6], 0.95);
   tag(700, 845, 'PAPAN WARUNG →', [2.3, 2.48, 2.6], 0.95);
   tag(855, 975, 'KARUNG GARAM', [3.1, 2.42, 2.6], 0.95);
