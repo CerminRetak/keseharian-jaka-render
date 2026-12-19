@@ -1,3 +1,4 @@
+// Tes reel-skills cartoon-3d (palet #3aa7ff/#7ed957, toon 4-step, caption karaoke) + Jaka terkunci
 // Tes upgrade 3D Keseharian Jaka: kartun simpel wajah bulat + latar 3D beragam setting
 // (sawah terasering -> sungai/jembatan bambu -> jalan desa -> warung), kamera meluncur.
 // LOCK SOLID: kaki sole di dek y=0.08 + contact shadow; jalur Jaka z=2.9 bebas objek.
@@ -10,9 +11,9 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const ramp = (f, a, b) => clamp((f - a) / (b - a));
 
 export const LIGHTS = {
-  pagi: { az: 55, el: 36, sky: '#d8e8f8', ground: '#5a6a4a', hemi: 1.3, sun: '#ffe9c0', sunI: 2.9, fog: '#cfe0ee', fogNear: 60, fogFar: 520,
-    skyTop: '#3f7fc4', skyHor: '#d8ecf6', sunDisc: '#fff3d0', sunSize: 0.0035, sat: 1.14, gain: '#fff4e6', waterDeep: '#2c6c8c', waterShal: '#5aaec4',
-    glint: '#ffe2a8', vig: 0.18, shadowExt: 22 },
+  pagi: { az: 55, el: 36, sky: '#bfe8ff', ground: '#5a6a4a', hemi: 1.3, sun: '#ffe9c0', sunI: 2.9, fog: '#cdefff', fogNear: 60, fogFar: 520,
+    skyTop: '#3aa7ff', skyHor: '#cdefff', sunDisc: '#fff3d0', sunSize: 0.0035, sat: 1.30, gain: '#fff4e6', waterDeep: '#2c6c8c', waterShal: '#5aaec4',
+    glint: '#ffe2a8', vig: 0.12, shadowExt: 22 },
   sore: { az: 80, el: 18, sky: '#f2c9a0', ground: '#4a4238', hemi: 1.02, sun: '#ffb060', sunI: 2.5, fog: '#e8b490', fogNear: 55, fogFar: 480,
     skyTop: '#4a5a9e', skyHor: '#ff9a4e', sunDisc: '#ffd9a0', sunSize: 0.006, sat: 1.18, gain: '#ffe8d0', waterDeep: '#2c5c7c', waterShal: '#5a9ec4',
     glint: '#ffb060', vig: 0.22, shadowExt: 22 },

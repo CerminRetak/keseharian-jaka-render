@@ -1,4 +1,4 @@
-name: render-tes-3d-jaka-geter
+name: render-tes-reel-jaka-cartoon3d
 on: [push, workflow_dispatch]
 jobs:
   render:
