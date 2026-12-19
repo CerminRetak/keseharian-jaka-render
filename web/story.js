@@ -11,9 +11,9 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const ramp = (f, a, b) => clamp((f - a) / (b - a));
 
 export const LIGHTS = {
-  pagi: { az: 55, el: 36, sky: '#bfe8ff', ground: '#5a6a4a', hemi: 1.3, sun: '#ffe9c0', sunI: 2.9, fog: '#cdefff', fogNear: 60, fogFar: 520,
-    skyTop: '#3aa7ff', skyHor: '#cdefff', sunDisc: '#fff3d0', sunSize: 0.0035, sat: 1.30, gain: '#fff4e6', waterDeep: '#2c6c8c', waterShal: '#5aaec4',
-    glint: '#ffe2a8', vig: 0.12, shadowExt: 22 },
+  pagi: { az: 38, el: 24, sky: '#b8d4e8', ground: '#4a5638', hemi: 1.02, sun: '#ffd9a0', sunI: 3.3, fog: '#c8dcea', fogNear: 16, fogFar: 130,
+    skyTop: '#4a90d9', skyHor: '#d8e8f2', sunDisc: '#fff3d0', sunSize: 0.0035, sat: 1.12, gain: '#fff0dc', waterDeep: '#2c6c8c', waterShal: '#5aaec4',
+    glint: '#ffe2a8', vig: 0.34, shadowExt: 18 },
   sore: { az: 80, el: 18, sky: '#f2c9a0', ground: '#4a4238', hemi: 1.02, sun: '#ffb060', sunI: 2.5, fog: '#e8b490', fogNear: 55, fogFar: 480,
     skyTop: '#4a5a9e', skyHor: '#ff9a4e', sunDisc: '#ffd9a0', sunSize: 0.006, sat: 1.18, gain: '#ffe8d0', waterDeep: '#2c5c7c', waterShal: '#5a9ec4',
     glint: '#ffb060', vig: 0.22, shadowExt: 22 },
@@ -53,13 +53,19 @@ const pchip = (keys) => {
   };
 };
 const jakaX = pchip(JKEYS);
+// Kamera per beat seperti referensi: close-up 40-60% frame, zoom/pan dramatis
+// antar-beat (zoom cepat 15-25 frame), satu wide jalan buat kedalaman.
 const CKEYS = [
-  { f: 0,    dx: 0.7, y: 1.78, z: 9.4, ly: 1.32, fov: 44 },
-  { f: 343,  dx: -0.6, y: 1.85, z: 9.8, ly: 1.3, fov: 45 },
-  { f: 508,  dx: 0.5, y: 1.68, z: 8.4, ly: 1.38, fov: 43 },
-  { f: 712,  dx: -0.7, y: 1.9, z: 10.2, ly: 1.28, fov: 46 },
-  { f: 972,  dx: 0.4, y: 1.95, z: 11.0, ly: 1.35, fov: 47 },
-  { f: 1064, dx: 0.4, y: 2.0, z: 11.4, ly: 1.4, fov: 47 },
+  { f: 0,    dx: 0.25, y: 1.5,  z: 7.2, ly: 1.12, fov: 42 },  // hook close-up Jaka+Ibu
+  { f: 140,  dx: 0.4,  y: 1.55, z: 7.6, ly: 1.1,  fov: 43 },  // pull pelan
+  { f: 165,  dx: -0.5, y: 1.45, z: 6.8, ly: 1.15, fov: 42 },  // zoom cepat beat berangkat
+  { f: 330,  dx: -1.15, y: 1.7, z: 8.7, ly: 1.05, fov: 45 },  // wide jalan desa, kedalaman
+  { f: 455,  dx: 0.7,  y: 1.45, z: 6.9, ly: 1.15, fov: 42 },  // zoom ke teman melambai
+  { f: 600,  dx: -0.6, y: 1.55, z: 7.5, ly: 1.1,  fov: 43 },  // pan mengikuti
+  { f: 700,  dx: 0.9,  y: 1.5,  z: 7.0, ly: 1.12, fov: 42 },  // papan warung
+  { f: 845,  dx: 0.75, y: 1.42, z: 6.7, ly: 1.1,  fov: 42 },  // close prop karung+timbangan
+  { f: 960,  dx: 0.3,  y: 1.6,  z: 7.8, ly: 1.12, fov: 44 },  // pull out end
+  { f: 1064, dx: 0.3,  y: 1.65, z: 8.1, ly: 1.15, fov: 44 },
 ];
 const camP = {}; for (const k of ['dx', 'y', 'z', 'ly', 'fov']) camP[k] = pchip(CKEYS.map((c) => [c.f, c[k]]));
 export const camAt = (f) => {
@@ -67,8 +73,7 @@ export const camAt = (f) => {
   const jx = jakaX(f);
   return { pos: [jx + c.dx, c.y, c.z], look: [jx + c.dx * 0.35, c.ly, 2.1], fov: c.fov, roll: 0, shadowAt: [jx, 1.0, 0] };
 };
-export const dofAt = (f) => (f >= 470 && f < 620)
-  ? { focus: 5.6, cinf: 2.2, near: 1 } : { focus: 6.8, cinf: 1.4, near: 1 };
+export const dofAt = (f) => ({ focus: 4.4, cinf: 3.0, near: 1 });
 
 export const worldAt = (f) => ({
   pour: 0, bottleTilt: 0, water: 0.8, drip: 0, moist: 0.4, wilt: 0, ball: 0,
@@ -88,8 +93,8 @@ export const actorsAt = (f, T) => {
   // Amp ramp-in/out smooth supaya mulai & berhenti tidak pop/geter.
   const walkU = (jx - JKEYS[0][1]) / 0.35;
   const walkAmp = moving ? smooth(ramp(f, 0, 40)) * (1 - smooth(ramp(f, 850, 900))) : 0;
-  let jo = { expr: 'wow', blink: blinkAt(f, 3), look: 0.3, L: 'hang', R: 'point', bob: 0 };
-  if (moving) jo = { ...jo, expr: 'smile',
+  let jo = { expr: 'worried', blink: blinkAt(f, 3), look: 0.3, L: 'hang', R: 'point', bob: 0 };
+  if (moving) jo = { ...jo, expr: f < 165 ? 'worried' : (f < 455 ? 'smirk' : 'smile'),
     L: 'hang', R: f >= 546 && f < 670 ? 'wave' : (f >= 690 ? 'point' : 'hang'),
     wv: f * 0.35,
     walk: ((walkU % 1) + 1) % 1, walkAmp,
@@ -98,7 +103,7 @@ export const actorsAt = (f, T) => {
     tilt: Math.sin(2 * Math.PI * walkU) * 1.3 * walkAmp };
   if (f >= 842 && f < 900) jo = { ...jo, expr: 'happy', L: 'hang', R: 'point' }; // sampai karung garam
   if (f >= 900) jo = { ...jo, expr: 'happy', L: 'hang', R: 'wave', wv: f * 0.35, look: 0, bob: Math.sin(f * 0.07) * 0.006, tilt: 0 };
-  out.push({ key: 'jaka' + JSON.stringify(jo), draw: (p) => T.jakaFront(p, jo), x: jx, y: 0.08, z: 2.9, s: 1.08, ground: 0.08, sticker: false });
+  out.push({ key: 'jaka' + JSON.stringify(jo), draw: (p) => T.jakaFront(p, jo), x: jx, y: 0.08, z: 2.9, s: 1.15, ground: 0.08, sticker: false });
   let fo = { expr: 'happy', blink: blinkAt(f, 7), look: -0.4, L: 'hang', R: 'hang', bob: Math.sin(f * 0.06 + 2) * 0.006,
     body: '#1f8a8c', bodyDark: '#146264', cap: '#e07a2e', capDark: '#a8541c', arm: '#14484a' };
   if (f >= 400 && f < 640) fo = { ...fo, expr: 'happy', R: 'wave', wv: f * 0.35, bob: Math.sin(f * 0.38) ** 2 * 0.03 }; // teman melambai, bukan tertawa
@@ -112,15 +117,5 @@ export const actorsAt = (f, T) => {
   return out;
 };
 
-export const fxAt = (f, T) => {
-  const out = [];
-  const FX = (kind, pos, s, opts = {}) => out.push({ key: kind + JSON.stringify(opts), draw: (p) => T.fxCard(p, kind, opts), x: pos[0], y: pos[1], z: pos[2], s, blob: false, shadow: false, order: 5 });
-  const tag = (a, b, text, pos, s = 1.05) => {
-    if (f >= a && f < b) FX('tag', pos, s, { text, t: q(ramp(f, a, a + 25) * (1 - ramp(f, b - 30, b))) });
-  };
-  tag(10, 175, 'GARAM HABIS!', [-3.35, 2.48, 2.6], 0.85);
-  tag(190, 330, 'BELI GARAM', [-2.6, 2.48, 2.6], 0.95);
-  tag(700, 845, 'PAPAN WARUNG →', [2.3, 2.48, 2.6], 0.95);
-  tag(855, 975, 'KARUNG GARAM', [3.1, 2.42, 2.6], 0.95);
-  return out;
-};
+// Tanpa tag melayang (referensi tidak punya) — prop besar di dunia yang bicara.
+export const fxAt = (f, T) => [];

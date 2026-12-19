@@ -2787,16 +2787,18 @@ const stickFront = (p, opts, cfg) => {
     p.stroke(lg.pts, 14, INK2);
     p.stroke([[lg.ft.fx - 5, lg.ft.fy + 3], [lg.ft.fx + 33, lg.ft.fy + 3 - 9 * lg.ft.lift]], 15, INK2);
   }
-  // jubah trapesium/lonceng satu warna solid
-  const neckY = 476 + by, hemY = 850 + by, robe = [];
+  // jubah trapesium/lonceng satu warna, shading bervolume 3D (bukan flat):
+  // gradien radial terang kiri-atas -> gelap kanan-bawah + lipatan bayangan.
+  const neckY = 476 + by, hemY = 892 + by, robe = [];
   for (let i = 0; i <= 12; i++) { const t = i / 12; robe.push([cx - (56 + 74 * t ** 1.25), neckY + (hemY - neckY) * t]); }
   for (let i = 1; i < 8; i++) { const t = i / 8; robe.push([cx - 130 + 260 * t, hemY + 10 * Math.sin(Math.PI * t)]); }
   for (let i = 12; i >= 0; i--) { const t = i / 12; robe.push([cx + (56 + 74 * t ** 1.25), neckY + (hemY - neckY) * t]); }
-  p.poly(robe, cfg.robe, 7);
+  p.shadedFill(robe, mix(cfg.robe, '#ffffff', 0.28), cfg.robeDark, -2.25, 190);
   p.clip(robe, () => {
     p.poly([[cx + 62, neckY], [cx + 150, neckY], [cx + 150, hemY + 16], [cx + 92, hemY + 16]], cfg.robeDark, 0);
-    p.stroke([[cx - 34, neckY + 26], [cx - 58, hemY - 8]], 5, cfg.robeDark);
-    p.stroke([[cx + 30, neckY + 30], [cx + 46, hemY - 8]], 5, cfg.robeDark);
+    p.stroke([[cx - 34, neckY + 26], [cx - 58, hemY - 8]], 6, cfg.robeDark);
+    p.stroke([[cx + 30, neckY + 30], [cx + 46, hemY - 8]], 6, cfg.robeDark);
+    p.stroke([[cx - 72, neckY + 40], [cx - 96, hemY - 14]], 5, mix(cfg.robe, '#ffffff', 0.35));
     p.stroke([[cx - 132, hemY - 26], [cx + 132, hemY - 26]], 7, cfg.robeDark);
   });
   p.poly(robe, null, 7);
@@ -2813,12 +2815,19 @@ const stickFront = (p, opts, cfg) => {
   }
   const hy = headCy + (hijab ? 18 : 0);
   const hp = ellPts(cx, hy, hijab ? 100 : 116, hijab ? 114 : 130, 0, 360, 0, 56);
-  p.poly(hp, '#ffffff', 7);
+  // kepala putih bervolume: terang kiri-atas, bayangan lembut kanan-bawah (3D, bukan flat)
+  p.shadedFill(hp, '#ffffff', '#c9ccd4', -2.25, 150);
+  p.clip(hp, () => { p.ell(cx - 44, hy - 58, 42, 26, '#ffffff', 0); });
+  p.poly(hp, null, 7);
   // muka garis hitam sederhana ekspresif
   const ey = hy + 16, ex = 42;
   const browY = ey - 44 - (expr === 'wow' ? 12 : 0);
   for (const s of [-1, 1]) {
-    if (expr === 'think' || expr === 'stern')
+    if (expr === 'worried')
+      p.stroke([[cx + s * ex - 24, browY + (s < 0 ? 14 : -6)], [cx + s * ex + 24, browY + (s < 0 ? -6 : 14)]], 7, INK2);
+    else if (expr === 'smirk')
+      p.stroke([[cx + s * ex - 24, browY + (s < 0 ? -8 : 8)], [cx + s * ex + 24, browY + (s < 0 ? 4 : -2)]], 7, INK2);
+    else if (expr === 'think' || expr === 'stern')
       p.stroke([[cx + s * ex - 24, browY + (s < 0 ? 2 : 12)], [cx + s * ex + 24, browY + (s < 0 ? 12 : 2)]], 7, INK2);
     else p.arc(cx + s * ex, browY + 12, 25, 15, 200, 340, 7, INK2);
     if (blink > 0.5) { p.stroke([[cx + s * ex - 20, ey], [cx + s * ex + 20, ey]], 7, INK2); continue; }
@@ -2828,7 +2837,9 @@ const stickFront = (p, opts, cfg) => {
   }
   p.stroke([[cx + look * 6 - 2, ey + 24], [cx + look * 6 + 7, ey + 36], [cx + look * 6 - 2, ey + 42]], 5, INK2);
   const my = hy + 74;
-  if (expr === 'smile') p.arc(cx, my - 12, 30, 21, 25, 155, 8, INK2);
+  if (expr === 'worried') { p.arc(cx, my + 22, 26, 18, 205, 335, 8, INK2); p.ell(cx + 126, hy - 20, 11, 18, '#57b7e8', 4); p.dot(cx + 122, hy - 28, 3.5, '#ffffff'); }
+  else if (expr === 'smirk') p.stroke([[cx - 28, my + 6], [cx + 6, my - 4], [cx + 34, my - 14]], 8, INK2);
+  else if (expr === 'smile') p.arc(cx, my - 12, 30, 21, 25, 155, 8, INK2);
   else if (expr === 'happy' || expr === 'laugh') {
     const mw = expr === 'laugh' ? 38 : 31, mh = expr === 'laugh' ? 30 : 23;
     p.ell(cx, my, mw, mh, '#5a2320', 6);
@@ -2861,7 +2872,7 @@ const stickFront = (p, opts, cfg) => {
 };
 
 export const jakaFront = (p, opts = {}) =>
-  stickFront(p, opts, { robe: '#b5442c', robeDark: '#8f3220', marker: 'jaka' });
+  stickFront(p, opts, { robe: '#a83a24', robeDark: '#742612', marker: 'jaka' });
 
 // ---------- CICAK card ----------
 export const geckoCard = (p, opts = {}) => {

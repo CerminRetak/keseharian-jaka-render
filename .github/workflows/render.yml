@@ -1,4 +1,4 @@
-name: render-tes-reel-jaka-cartoon3d
+name: render-tes-gaya-ref-jaka-v2
 on: [push, workflow_dispatch]
 jobs:
   render:
