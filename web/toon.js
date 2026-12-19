@@ -2742,10 +2742,33 @@ export const headCenter = (seed = 3) => { const H = headBlob(seed, 118, 0), HH =
 
 // ---------- JAKA (locked, persis close-up referensi Ajayy 2026-12-18) ----------
 export const jakaFront = (p, opts = {}) => {
-  const { expr = 'wow', blink = 0, look = 0, L = 'hang', R = 'hang', bob = 0, tilt = 0, wv = 0 } = opts;
+  const { expr = 'wow', blink = 0, look = 0, L = 'hang', R = 'hang', bob = 0, tilt = 0, wv = 0,
+    walk = null, walkAmp = 1 } = opts;
   const cx = 300, sole = 975, by = bob * 40;
   p.rot = tilt ? [tilt * Math.PI / 180, cx, 800] : null;
   const hipY = 800 + by, torsoCy = 650 + by, headCy = 360 + by;
+  // --- gait melangkah beneran (revisi Ajayy 2026-12-19: bukan geser) ---
+  // walk = fase siklus 0..1 dari JARAK tempuh (story.js), jadi kaki stance
+  // yang menapak bergerak mundur persis secepat tanah lewat -> tidak skating.
+  // Separuh siklus stance: kaki di tanah, x dari +A ke -A linear.
+  // Separuh siklus swing: kaki terangkat, lutut menekuk, x dari -A ke +A.
+  const WA = 36 * walkAmp, LIFT = 46 * walkAmp;
+  const footAt = (side) => {
+    if (walk == null) return { fx: cx + side * 54, fy: sole - 6, lift: 0 };
+    const u = (((walk + (side < 0 ? 0 : 0.5)) % 1) + 1) % 1;
+    if (u < 0.5) { const t = u / 0.5; return { fx: cx + side * 54 + WA * (1 - 2 * t), fy: sole - 6, lift: 0 }; }
+    // Swing Hermite: turunan ujung = kecepatan stance (-2 norm) -> kecepatan
+    // kaki kontinu di toe-off & heel-strike, tidak snap/geter. Lift sin^2
+    // (turunan nol di ujung), bukan sin (turunan maksimum di ujung).
+    const t = (u - 0.5) / 0.5, s = Math.sin(Math.PI * t) ** 2;
+    return { fx: cx + side * 54 + WA * (-8 * t ** 3 + 12 * t ** 2 - 2 * t - 1), fy: sole - 6 - LIFT * s, lift: s };
+  };
+  const legPts = (side) => {
+    const hip = [cx + side * 42, hipY], ft = footAt(side);
+    const knee = [(hip[0] + ft.fx) / 2 + side * 8, (hip[1] + ft.fy) / 2 - 4 - 34 * ft.lift * walkAmp];
+    return { pts: [hip, knee, [ft.fx, ft.fy]], ft };
+  };
+  const legs = [legPts(-1), legPts(1)];
   const armPts = (side, pose) => {
     const sh = [cx + side * 92, 560 + by];
     if (pose === 'up') return [sh, [cx + side * 150, 470 + by], [cx + side * 165, 360 + by]];
@@ -2753,18 +2776,23 @@ export const jakaFront = (p, opts = {}) => {
     if (pose === 'palm') return [sh, [cx + side * 170, 560 + by], [cx + side * 245, 545 + by]];
     if (pose === 'wave') return [sh, [cx + side * 155, 465 + by], [cx + side * (175 + 25 * Math.sin(wv)), 350 + by]];
     if (pose === 'think') return [sh, [cx + side * 150, 640 + by], [cx + side * 70, 520 + by]];
-    return [sh, [cx + side * 125, 680 + by], [cx + side * 118, 790 + by]];
+    // hang: lengan berayun halus berlawanan kaki sisi yang sama; siku & tangan
+    // lag fase sedikit (whip natural), amplitudo kecil, tanpa kink Math.max.
+    if (walk == null) return [sh, [cx + side * 125, 680 + by], [cx + side * 118, 790 + by]];
+    const u = (((walk + (side < 0 ? 0 : 0.5)) % 1) + 1) % 1;
+    const swE = -23 * walkAmp * Math.cos(2 * Math.PI * (u - 0.015));
+    const swH = -42 * walkAmp * Math.cos(2 * Math.PI * (u - 0.035));
+    const rise = 7 * walkAmp * (0.5 - 0.5 * Math.cos(2 * Math.PI * (u - 0.035)));
+    return [sh, [cx + side * 125 + swE, 680 + by - rise * 0.4], [cx + side * 118 + swH, 790 + by - rise]];
   };
   const arms = [armPts(-1, L), armPts(1, R)];
-  // white sticker outline pass (limbs + silhouettes)
-  for (const s of [-1, 1]) p.stroke([[cx + s * 42, hipY], [cx + s * 55, 900], [cx + s * 58, sole - 6]], 44, '#ffffff');
-  for (const a of arms) p.stroke(a, 40, '#ffffff');
-  p.ell(cx, torsoCy, 122, 172, '#ffffff', 0);
-  p.ell(cx, headCy, 152, 156, '#ffffff', 0);
-  // legs navy stick
-  for (const s of [-1, 1]) {
-    p.stroke([[cx + s * 42, hipY], [cx + s * 55, 900], [cx + s * 58, sole - 6]], 20, '#23283d');
-    p.stroke([[cx + s * 58, sole - 4], [cx + s * 58 + 34, sole - 4]], 16, '#23283d');
+  // outline hitam tipis saja (revisi Ajayy 2026-12-19: putih-putih dibuang)
+  for (const lg of legs) p.stroke(lg.pts, 27, '#1d1d22');
+  for (const a of arms) p.stroke(a, 25, '#1d1d22');
+  // legs navy stick + sepatu mengikuti kaki (ujung kaki ke arah jalan +x)
+  for (const lg of legs) {
+    p.stroke(lg.pts, 20, '#23283d');
+    p.stroke([[lg.ft.fx - 6, lg.ft.fy + 2], [lg.ft.fx + 30, lg.ft.fy + 2 - 10 * lg.ft.lift]], 16, '#23283d');
   }
   // arms marun stick
   for (const a of arms) { p.stroke(a, 18, '#5e1f1a'); p.dot(a[2][0], a[2][1], 15, '#f3d9b8'); }
@@ -2899,10 +2927,9 @@ export const beanFront = (p, opts = {}) => {
     return [sh, [cx + side * 125, 680 + by], [cx + side * 118, 790 + by]];
   };
   const arms = [armPts(-1, L), armPts(1, R)];
-  for (const s of [-1, 1]) p.stroke([[cx + s * 42, hipY], [cx + s * 55, 900], [cx + s * 58, sole - 6]], 44, '#ffffff');
-  for (const a of arms) p.stroke(a, 40, '#ffffff');
-  p.ell(cx, torsoCy, 122, 172, '#ffffff', 0);
-  p.ell(cx, headCy, 152, 156, '#ffffff', 0);
+  // outline hitam tipis saja (revisi Ajayy 2026-12-19: putih-putih dibuang)
+  for (const s of [-1, 1]) p.stroke([[cx + s * 42, hipY], [cx + s * 55, 900], [cx + s * 58, sole - 6]], 27, '#1d1d22');
+  for (const a of arms) p.stroke(a, 25, '#1d1d22');
   for (const s of [-1, 1]) {
     p.stroke([[cx + s * 42, hipY], [cx + s * 55, 900], [cx + s * 58, sole - 6]], 20, '#23283d');
     p.stroke([[cx + s * 58, sole - 4], [cx + s * 58 + 34, sole - 4]], 16, '#23283d');

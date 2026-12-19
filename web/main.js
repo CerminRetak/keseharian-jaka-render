@@ -3,7 +3,7 @@ import * as T from './toon.js';
 import * as P from './paint.js';
 import { SHOTS, TOTAL, shotAt, camAt, dofAt, LIGHTS, lightFor, actorsAt, worldAt, fxAt } from './story.js';
 
-const W = 1080, H = 1920;
+const W = 540, H = 960;
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(W, H, false);
@@ -83,7 +83,7 @@ sky.userData.sky = true; scene.add(sky);
 // ---------- lights ----------
 const hemi = new THREE.HemisphereLight('#ffffff', '#ffffff', 1); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#ffffff', 2); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.radius = 2;
+sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.radius = 2;
 scene.add(sun); scene.add(sun.target);
 scene.fog = new THREE.Fog('#ffffff', 40, 600);
 
@@ -150,7 +150,7 @@ const pot = (x, z, s) => {
   return g;
 };
 // HERO pot cabai + BOTOL TERBALIK BESAR (prop utama, jelas sejak hook)
-const heroPot = pot(0, 1.15, 1.25);
+const heroPot = pot(-3.5, 0.1, 0.95);
 const heroPlant = chiliPlant(heroPot, 1.35, 22, 9); heroPlant.g.position.set(-0.28, 1.1, 0);
 const moistDisc = add(new THREE.CylinderGeometry(0.42, 0.42, 0.03, 14), soilWet, 0.3, 1.14, 0, heroPot, { cast: false });
 moistDisc.scale.set(0.25, 1, 0.25);
@@ -182,10 +182,10 @@ for (let i = 0; i < 7; i++) {
 }
 rootG.scale.setScalar(0.001);
 // pot tetangga (teman) — layu hari 5
-const nbPot = pot(2.45, 0.75, 1.05);
+const nbPot = pot(5.3, 0.55, 1.0);
 const nbPlant = chiliPlant(nbPot, 1.15, 17, 6); nbPlant.g.position.set(0, 0.95, 0);
 // barisan pot lain kiri + belakang (kebun padat)
-for (const [x, z, s] of [[-2.6, 0.7, 1.0], [-3.9, 0.2, 0.9], [3.9, 0.1, 0.95], [-1.8, -1.7, 0.85], [0.4, -1.8, 0.9], [2.4, -1.7, 0.85], [-4.6, -1.6, 0.9]]) {
+for (const [x, z, s] of [[3.9, 0.1, 0.95], [-1.8, -1.7, 0.85], [0.4, -1.8, 0.9], [2.4, -1.7, 0.85], [-4.6, -1.6, 0.9]]) {
   const p = pot(x, z, s); const pl = chiliPlant(p, s * 1.1, 13, 4); pl.g.position.y = 0.92 * s;
 }
 // gayung/ember siram teman (bergerak saat menyiram) + semprotan air
@@ -227,7 +227,7 @@ for (const wx of [0.9, 2.1]) {
 for (const px of [-2.5, 2.5]) add(tbox(0.16, 2.5, 0.16, 1), M.wood, px, 1.25, 2.6, house);
 add(tbox(5.8, 0.14, 1.5, 1.2), M.roof, 0, 2.62, 2.35, house).rotation.x = 0.18;
 // ---- warung + timbangan kanan belakang ----
-const warung = new THREE.Group(); warung.position.set(4.7, 0.08, -3.4); warung.rotation.y = -0.3; world.add(warung);
+const warung = new THREE.Group(); warung.position.set(4.7, 0.08, -3.4); warung.rotation.y = -0.14; world.add(warung);
 add(tbox(3.4, 2.4, 2.4, 1.6), M.plank, 0, 1.2, -0.9, warung);
 add(tbox(4.0, 0.14, 3.2, 1.2), M.roof, 0, 2.75, -0.4, warung).rotation.x = 0.16;
 add(tbox(3.2, 0.12, 1.1, 1), M.wood, 0, 0.95, 0.85, warung);              // meja
@@ -303,7 +303,7 @@ bookTxt.redraw(); bookG.add(bookTxt.mesh);
 add(tbox(3.75, 2.85, 0.09, 1), toon({ color: '#c23b2e' }), 0, 0, -0.07, bookG);
 bookG.scale.setScalar(0.001);
 // ---- end card IKUTI ----
-const endG = new THREE.Group(); endG.position.set(-1.15, 3.42, -2.6); world.add(endG);
+const endG = new THREE.Group(); endG.position.set(3.1, 3.35, -2.7); world.add(endG);
 const endTxt = textPlane(3.9, 2.2, (g, W, H) => {
   g.fillStyle = '#1e4a2e'; g.fillRect(0, 0, W, H);
   g.strokeStyle = '#ffd94a'; g.lineWidth = 14; g.strokeRect(18, 18, W - 36, H - 36);
@@ -338,12 +338,12 @@ const banana = (x, z, s) => {
   }
 };
 banana(-8.2, -3.4, 1.25); banana(8.6, -4.2, 1.4); banana(-7.4, 3.8, 1.0); banana(8.0, 4.6, 1.1);
-for (const [x, z, s] of [[-6.4, 1.8, 0.9], [6.8, 0.6, 1.0], [-5.8, -3.6, 0.85], [6.2, -5.4, 0.95], [-3.2, 4.9, 0.7], [4.4, 5.2, 0.75]]) {
+for (const [x, z, s] of [[-6.4, 1.8, 0.9], [6.8, 0.6, 1.0], [-5.8, -3.6, 0.85], [6.2, -5.4, 0.95], [-6.8, 4.6, 0.55], [6.8, 4.6, 0.55]]) {
   const b = add(new THREE.SphereGeometry(s, 10, 8), M.bush, x, s * 0.55, z, world); b.scale.y = 0.65;
 }
 const flowerCols = ['#e86a9a', '#ffd94a', '#e86a4a', '#c28ae8'];
 for (let i = 0; i < 26; i++) {
-  const r = P.rng(200 + i), x = -7 + r() * 14, z = 4.2 + r() * 1.6;
+  const r = P.rng(200 + i), x = -7 + r() * 14, z = 0.75 + r() * 0.4;
   add(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 5), stemM, x, 0.28, z, world, { cast: false });
   add(new THREE.SphereGeometry(0.09, 8, 6), toon({ color: flowerCols[i % 4] }), x, 0.52, z, world, { cast: false });
 }
@@ -373,6 +373,88 @@ const clouds = [];
     const a = r() * Math.PI * 2, d = 650 + r() * 250; m.position.set(Math.cos(a) * d, 120 + r() * 160, Math.sin(a) * d); m.scale.setScalar(160 + r() * 140);
     m.userData.ndSkip = true; m.renderOrder = -1; scene.add(m); clouds.push(m);
   } }
+
+// ===== UPGRADE TES 3D: sawah terasering + sungai/jembatan bambu + jalan desa padat =====
+const riceM = toon({ color: '#69b84a' }), riceL = toon({ color: '#93d65e' }),
+  waterM = toon({ color: '#4fb3d9', emissive: '#1c6a8c', emissiveIntensity: 0.35 }),
+  bambooM = toon({ color: '#c8a86a' }), trunkM = toon({ color: '#6a4a2e' });
+// terasering sawah kiri-belakang: undakan hijau + strip air memantulkan langit
+for (let i = 0; i < 5; i++) {
+  add(tbox(8 - i * 0.6, 0.4, 2.1, 1.4), i % 2 ? riceM : riceL, -8.0 + i * 0.3, 0.12 + i * 0.4, 0.6 - i * 1.7, world);
+  add(tbox(7.6 - i * 0.6, 0.06, 0.55, 1), waterM, -8.0 + i * 0.3, 0.38 + i * 0.4, 1.25 - i * 1.7, world, { cast: false });
+  for (let j = 0; j < 16; j++) {
+    const r = P.rng(500 + i * 31 + j);
+    const tuft = add(new THREE.ConeGeometry(0.16, 0.62, 6), j % 2 ? riceL : riceM,
+      -11.0 + r() * 6.8, 0.62 + i * 0.4, 0.1 - i * 1.7 + r() * 1.1, world, { cast: false });
+    tuft.rotation.z = (r() - 0.5) * 0.35;
+  }
+}
+// sungai di belakang jalan + jembatan bambu melengkung (solid, di atas air)
+add(tbox(30, 0.1, 1.9, 1.2), waterM, 0, 0.03, -2.55, world, { cast: false });
+for (const bz of [-3.55, -1.55]) add(tbox(30, 0.22, 0.4, 1.2), M.dirt, 0, 0.1, bz, world);
+for (let i = 0; i < 9; i++) {
+  const t = i / 8, bx = -2.4, bz = -3.9 + t * 2.7, by = 0.28 + Math.sin(t * Math.PI) * 0.55;
+  const plank = add(tbox(1.5, 0.09, 0.34, 1), bambooM, bx, by, bz, world);
+  plank.rotation.x = Math.cos(t * Math.PI) * 0.5;
+}
+for (const sx of [-0.72, 0.72]) for (let i = 0; i < 5; i++) {
+  const t = i / 4;
+  add(new THREE.CylinderGeometry(0.045, 0.045, 0.75, 6), bambooM, -2.4 + sx, 0.62 + Math.sin(t * Math.PI) * 0.55, -3.9 + t * 2.7, world);
+}
+// rumah desa tambahan tengah-belakang (variasi warna atap/dinding)
+const miniHouse = (x, z, s, wall, roofC, rot) => {
+  const g = new THREE.Group(); g.position.set(x, 0.08, z); g.rotation.y = rot; g.scale.setScalar(s); world.add(g);
+  add(tbox(3.4, 2.2, 2.6, 1.4), toon({ color: wall }), 0, 1.1, 0, g);
+  for (const rs of [-1, 1]) { const sl = add(tbox(3.9, 0.14, 1.9, 1.2), toon({ color: roofC }), 0, 2.72, rs * 0.72, g); sl.rotation.x = rs * 0.6; }
+  add(tbox(0.8, 1.6, 0.12, 1), M.door, -0.7, 0.8, 1.34, g);
+  add(tbox(0.8, 0.8, 0.12, 1), blueGlass, 0.8, 1.35, 1.34, g);
+};
+miniHouse(-1.6, -6.8, 1.0, '#f2e2c4', '#b85c38', 0.12);
+miniHouse(2.2, -7.6, 0.9, '#cfe4f2', '#b85c38', -0.1);
+miniHouse(8.6, -6.4, 1.05, '#f6d8c8', '#3f7a6a', -0.22);
+miniHouse(-8.8, -6.0, 0.95, '#e8f0d0', '#c23b2e', 0.3);
+// tiang lampu jalan desa (di belakang jalur Jaka, tidak menembus karakter)
+for (const lx of [-5.4, -1.8, 1.9, 5.6]) {
+  add(new THREE.CylinderGeometry(0.06, 0.08, 3.1, 7), metalDark, lx, 1.63, 0.35, world);
+  add(new THREE.SphereGeometry(0.19, 10, 8), toon({ color: '#ffe9a8', emissive: '#c8901a', emissiveIntensity: 0.55 }), lx, 3.28, 0.35, world, { cast: false });
+  add(new THREE.ConeGeometry(0.34, 0.26, 9), metalDark, lx, 3.52, 0.35, world);
+}
+// papan penunjuk arah + karung garam di warung
+add(new THREE.CylinderGeometry(0.06, 0.06, 2.0, 7), trunkM, 3.15, 1.08, 0.5, world);
+const dirSign = textPlane(1.55, 0.42, (g, W, H) => {
+  g.fillStyle = '#7a4a22'; g.fillRect(0, 0, W, H); g.textAlign = 'center';
+  g.fillStyle = '#fff3d0'; g.font = '900 92px DejaVu Sans, sans-serif'; g.fillText('WARUNG →', W / 2, H / 2 + 34);
+});
+dirSign.redraw(); dirSign.mesh.position.set(3.15, 1.92, 0.56); world.add(dirSign.mesh);
+const salt = add(new THREE.SphereGeometry(0.42, 12, 9), white, 3.55, 0.42, 1.15, world); salt.scale.set(1, 0.85, 0.8);
+add(new THREE.CylinderGeometry(0.2, 0.26, 0.22, 10), toon({ color: '#d8c8a8' }), 3.55, 0.82, 1.15, world);
+const garamLbl = textPlane(0.72, 0.34, (g, W, H) => {
+  g.fillStyle = '#fff8ea'; g.fillRect(0, 0, W, H); g.textAlign = 'center';
+  g.fillStyle = '#b03a2e'; g.font = '900 150px DejaVu Sans, sans-serif'; g.fillText('GARAM', W / 2, H / 2 + 54);
+});
+garamLbl.redraw(); garamLbl.mesh.position.set(3.55, 0.42, 1.52); world.add(garamLbl.mesh);
+// pohon rindang + semak/bunga di sepanjang jalan (kedalaman depan-belakang)
+const shadeTree = (x, z, s) => {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); world.add(g);
+  add(new THREE.CylinderGeometry(0.16, 0.26, 2.6, 8), trunkM, 0, 1.3, 0, g);
+  for (const [dx, dy, dz, r] of [[0, 3.2, 0, 1.35], [-0.95, 2.75, 0.2, 0.95], [0.95, 2.8, -0.15, 1.0], [0.2, 3.75, 0.3, 0.9]]) {
+    const c = add(new THREE.SphereGeometry(r, 12, 9), (dx + dy) % 2 ? leafM : leafL, dx, dy, dz, g); c.scale.y = 0.82;
+  }
+};
+shadeTree(-6.6, -1.2, 1.15); shadeTree(6.9, -1.6, 1.25); shadeTree(-3.4, -5.6, 1.0); shadeTree(5.2, -5.8, 0.95);
+for (let i = 0; i < 30; i++) {
+  const r = P.rng(900 + i), x = -8 + r() * 16, z = -0.9 + r() * 0.5;
+  
+  add(new THREE.CylinderGeometry(0.02, 0.02, 0.42, 5), stemM, x, 0.29, z, world, { cast: false });
+  add(new THREE.SphereGeometry(0.1, 8, 6), toon({ color: flowerCols[i % 4] }), x, 0.56, z, world, { cast: false });
+}
+// rumpun padi foreground tepi frame (parallax, jauh dari jalur karakter)
+for (const cx of [-6.9, 6.9]) for (let i = 0; i < 12; i++) {
+  const r = P.rng(1200 + i + (cx > 0 ? 50 : 0));
+  const st = add(new THREE.ConeGeometry(0.13, 1.15, 6), i % 2 ? riceL : riceM, cx + (r() - 0.5) * 1.3, 0.6, 5.9 + r() * 0.7, world, { cast: false });
+  st.rotation.z = (r() - 0.5) * 0.4;
+}
+
 // ---------- cards ----------
 const CW = 1200, CH = 2000, CM = 2.25; // canvas px, card height in metres (design 600x1000 -> 2.25 m)
 const cardGeo = new THREE.PlaneGeometry(CM * 0.6, CM); cardGeo.translate(0, CM / 2 - CM * 0.025, 0);
