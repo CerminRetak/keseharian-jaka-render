@@ -152,7 +152,7 @@ const makeChili=(x,z)=>{
   const fruits=[];
   for(let i=0;i<23;i++){
     const a=i*2.4, y=0.35+(i%5)*0.17;
-    const fr=add(new THREE.ConeGeometry(0.045,0.2,7),toon({color:'#c23a2e'}),Math.cos(a)*0.34,y,Math.sin(a)*0.34,plant,{cast:false});
+    const fr=add(new THREE.ConeGeometry(0.055,0.24,7),toon({color:'#c23a2e'}),Math.cos(a)*0.34,y,Math.sin(a)*0.34,plant,{cast:false});
     fr.rotation.x=Math.PI; fr.scale.setScalar(0.001); fruits.push(fr);
   }
   return {g,plant,leaves,fruits};
@@ -166,8 +166,8 @@ for(let i=0;i<14;i++){
   m.userData.ndSkip=true; microbes.push(m);
 }
 // aliran tuang air
-const pourStream=add(new THREE.CylinderGeometry(0.035,0.05,0.85,8),
-  new THREE.MeshBasicMaterial({color:'#eef2e8',transparent:true,opacity:0.85}),0,-10,0,world,{cast:false});
+const pourStream=add(new THREE.CylinderGeometry(0.06,0.075,0.85,8),
+  new THREE.MeshBasicMaterial({color:'#eef2e8',transparent:true,opacity:0.92}),0,-10,0,world,{cast:false});
 pourStream.userData.ndSkip=true;
 // ---- papan hari + papan angka + papan VS (teks diegetik, tidak mirror) ----
 const makeSign=(w,h,x,y,z)=>{
@@ -206,7 +206,7 @@ for(let i=0;i<3;i++) add(new THREE.CylinderGeometry(0.11,0.09,0.22,10),toon({col
 const wajan=add(new THREE.CylinderGeometry(0.3,0.22,0.09,14),metalDark,0.72,1.45,0.18,dapur); wajan.rotation.x=Math.PI/2.3;
 add(tbox(1.9,0.1,0.95,1),M.wood,-2.3,0.68,2.55,world);
 for(const[lx,lz]of[[-3.15,2.2],[-1.45,2.2],[-3.15,2.9],[-1.45,2.9]]) add(tbox(0.1,0.68,0.1,1),fenceDark0,lx,0.34,lz,world);
-const bucketPlain=makeBucket('#9aa0a4'); bucketPlain.water.material.color.set('#cfe2ea');
+const bucketPlain=makeBucket('#9aa0a4'); bucketPlain.g.scale.setScalar(0.72); bucketPlain.water.material.color.set('#cfe2ea');
 const mechSign=makeSign(1.7,0.72,0.55,2.5,0.4); mechSign.g.scale.setScalar(0.001);
 const calSign=makeSign(1.55,0.72,-0.1,2.55,0.2); calSign.g.scale.setScalar(0.001);
 // akar putih di muka pot kanan + mikroba tanah
@@ -406,7 +406,7 @@ function worldState(S, f) {
   chiliL.leaves.forEach((lf) => lf.material.color.set(W.leafL > 0.5 ? '#7a8a52' : '#5c7a48'));
   [...chiliL.leaves, ...chiliR.leaves].forEach((lf, i) => { lf.rotation.z = Math.sin(f * 0.05 + i * 1.4) * 0.05; });
   chiliR.fruits.forEach((fr, i) => fr.scale.setScalar(Math.max(0.001, clamp(W.fruitR * 23 - i))));
-  chiliL.fruits.forEach((fr, i) => fr.scale.setScalar(i < 7 ? Math.max(0.001, clamp(W.fruitL * 7 - i)) * 0.7 : 0.001));
+  chiliL.fruits.forEach((fr, i) => fr.scale.setScalar(i < 7 ? Math.max(0.001, clamp(W.fruitL * 7 - i)) * 1.15 : 0.001));
   microbes.forEach((m, i) => {
     m.material.opacity = W.microbes * 0.95;
     m.position.y = 0.68 + (i % 3) * 0.1 + Math.sin(f * 0.08 + i * 2) * 0.05;
