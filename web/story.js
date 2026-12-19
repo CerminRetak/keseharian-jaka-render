@@ -106,7 +106,7 @@ export const actorsAt = (f, T) => {
   if (f < 420) {
     const io = { expr: 'smile', blink: blinkAt(f, 5), look: 0.5, L: 'hang', R: 'wave', wv: f * 0.3,
       bob: Math.sin(f * 0.06 + 1) * 0.006,
-      body: '#8c4a9e', bodyDark: '#65356f', cap: '#b87ac4', capDark: '#8c4a9e', arm: '#4e2757' };
+      body: '#8c4a9e', bodyDark: '#65356f', cap: '#b87ac4', capDark: '#8c4a9e', hijab: true };
     out.push({ key: 'ibu' + JSON.stringify(io), draw: (p) => T.beanFront(p, io), x: -5.05, y: 0.08, z: 2.2, s: 1.0, ground: 0.08, sticker: false });
   }
   return out;
