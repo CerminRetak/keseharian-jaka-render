@@ -21,6 +21,9 @@ function bg(f,rain=0){
  x.fillStyle=p==1?'#f2ead0':'#fff3c4';x.beginPath();x.arc(880,240,p==1?52:70,0,7);x.fill();
  if(p==1){x.fillStyle=c[0];x.beginPath();x.arc(905,225,46,0,7);x.fill();
   x.fillStyle='#fff';for(let i=0;i<70;i++){x.globalAlpha=.4+rnd(i)*.6;x.fillRect(rnd(i+99)*W,rnd(i+7)*600,3,3)}x.globalAlpha=1;}
+ x.fillStyle='rgba(255,255,255,.55)';
+ for(let i=0;i<5;i++){const clx=((i*340+f*1.6)%1400)-160,cly=150+i*95;
+  x.beginPath();x.ellipse(clx,cly,120,34,0,0,7);x.ellipse(clx+70,cly+10,90,28,0,0,7);x.fill();}
  // painterly hills
  for(let L=0;L<3;L++){x.fillStyle=['rgba(40,80,70,.55)','rgba(50,95,65,.7)','rgba(62,105,70,.9)'][L];
   x.beginPath();x.moveTo(0,900+L*130);
@@ -55,7 +58,7 @@ const LOCK_S=1.02;
 function char(cx,gy,sIgnored,body,expr=0,opts={}){
  const s=opts.kid?LOCK_S*0.72:LOCK_S;
  cx=Math.max(185,Math.min(895,cx));
- const bob=opts.bob||0,run=opts.run||0,f=opts.f||0;
+ const run=opts.run||0,f=opts.f||0; const bob=(opts.bob||0)+(run?0:Math.sin(f*0.16+cx*0.01)*4); // idle napas, proporsi tetap
  const hipY=gy-170*s+bob, headRx=128*s, headRy=132*s, headY=hipY-258*s;
  shadow(cx,gy+10,120*s);
  x.lineCap='round';x.lineJoin='round';
