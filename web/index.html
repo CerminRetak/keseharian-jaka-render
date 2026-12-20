@@ -198,6 +198,7 @@ const dodi=(cx,gy,s,e,o={})=>char(cx,gy,s,'#1f8a9c',e,{cap:'#14586a',shoe:'#2e6a
 
 function draw(f){
  const sc=sceneAt(f),t=(f-S[sc])/(S[sc+1]-S[sc]),ft=f/30;
+ x.save();const zm=1.035+Math.sin(f*0.008)*0.012;x.translate(540+Math.sin(f*0.011)*14,960+Math.cos(f*0.009)*10);x.scale(zm,zm);x.translate(-540,-960);
  const rain=[0,0,90,80,40,0,0,0,0,0,0,10,0,0,0,0,36,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0][sc]||0;
  bg(f,rain);
  const GY=1660;
@@ -350,6 +351,7 @@ function draw(f){
    x.fillStyle='#14181f';x.font='900 72px sans-serif';x.textAlign='center';x.fillText('VS',540,1036);
    jaka(790,GY,0.95,4,{f});
  }
+ x.restore();
  // subtitle 1 word karaoke
  const sec=f/FPS;
  let w=null;for(const it of WORDS){if(sec>=it.s&&sec<it.e){w=it;break}}
